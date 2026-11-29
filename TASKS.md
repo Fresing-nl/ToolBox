@@ -34,11 +34,16 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 | No. | Title | Status | Who · model · effort | Branch |
 | --- | --- | --- | --- | --- |
 | 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **done** – approved and merged by the lead 29 Nov 2026; start at `docs/step-a/README.md`. Five questions to the owner; brand needs to the Fresing lead | worker · Opus · High | `task/0013-step-a-design-study` |
-| 0014–0018 | Window build tasks A1–A5 (`docs/step-a/plan.md`): the window and the profile · the Toolbox folder for web tools · drops · jobs and programs (after 0007) · review and the owner's test | waiting – for the owner's answers to the five questions (task files written then), and A1 for 0006 and 0012 merged | worker · Opus (High / High / Medium / Medium / High) | – |
+| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | waiting – for 0006 and 0012 merged (same `main.js`, `package.json`) | worker · Opus · High | `task/0014-window-and-profile` |
+| 0015 | [A2: the Toolbox folder for web tools](tasks/0015-window-toolbox-folder.md) | waiting – for 0014 | worker · Opus · High | `task/0015-window-toolbox-folder` |
+| 0016 | [A3: drops and handing over](tasks/0016-window-drops.md) | waiting – for 0015 | worker · Opus · Medium | `task/0016-window-drops` |
+| 0017 | [A4: jobs, programs and documents](tasks/0017-window-jobs-and-programs.md) | waiting – for 0016 and 0007 | worker · Opus · Medium | `task/0017-window-jobs-and-programs` |
+| 0018 | [A5: review and the owner's test](tasks/0018-window-review-and-owner-test.md) | waiting – for 0017 | worker · Opus · High, then owner | `task/0018-window-review` |
+| A6 | Two tools side by side (owner, 30 Nov 2026: later, after he has used the window) | not written yet | – | – |
+
+The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` and inside each task file.
 
 ## Waiting for the owner
-
-- Answer the five questions of task 0013 (`docs/step-a/plan.md`, end) – then the lead writes 0014–0018.
 
 - Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (0006 has pushed); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report). Then 0006 is merged and 0.3.0 released (its steps in its report).
 

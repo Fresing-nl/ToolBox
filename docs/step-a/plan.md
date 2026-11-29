@@ -140,3 +140,15 @@ on uninstall, it should leave that folder alone.
    window quit Fresing ToolBox? Staying costs nothing and keeps jobs and drops working.
 5. **Fresing Render's exported 3D pages:** open them in a tab of the window (proposed: read only, like a document), or
    in Edge as today? A tab costs a small part of A4; Edge costs nothing.
+
+## The owner's answers (30 Nov 2026)
+
+1. **a) In the window from now on.** He moves his houses once (export in Edge, import in the window) and turns on
+   House Planner's backup folder in the window (A1, A2 = tasks 0014, 0015).
+2. **Tabs now; side by side later** as its own task A6, after he has used the window (not written yet).
+3. **Both, per route:** a switch "Open in: the window / your browser" on each website route, set when adding it and
+   changeable in Settings → Routes; default the window (A3 = 0016).
+4. **A setting, "Keep Fresing ToolBox running when the window is closed", on by default**, in the first-start guide,
+   in Settings and as a check item in the tray's right-click menu (A1 = 0014); with it off, closing while a job runs
+   asks first (A4 = 0017).
+5. **A setting, default a tab in the window**, with "Open in browser" on each such tab (A4 = 0017).
