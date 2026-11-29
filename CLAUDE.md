@@ -101,11 +101,11 @@ repository a task changes.
 `smholte/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
 learned"). A worker in that repository reads both.
 
-**Layout of this repository** (tasks 0004, 0005):
+**Layout of this repository** (tasks 0004, 0005, 0006):
 
 | Folder | Holds |
 | --- | --- |
-| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`) |
+| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`); the routes (task 0006): `routes.js` (stored in the settings, the popup's choices), `programs.js` (Windows' "Open with" list through `openwith.ps1`, Windows only; starting a program with a file) |
 | `app/vendor/toolbox-format/` | the format's `toolbox-folder.js`, **copied unchanged** with its licence and `SOURCE.md` (the commit) by `tools/copy-format.js`; never edited here |
 | `app/lang/` | every text the user sees: one file per language, `en.json` complete; the installer's texts too |
 | `installer/` | additions to electron-builder's Windows installer (`installer.nsh`, Windows only); `texts.nsh` is written at build time |
@@ -115,7 +115,7 @@ learned"). A worker in that repository reads both.
 | `docs/`, `tasks/` | plans, task files |
 | `.github/workflows/` | `test.yml` (every push), `release.yml` (by hand: installer from `main` as a draft release) |
 
-`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005) and the installer settings (`build`).
+`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005, `0.3.0` from task 0006) and the installer settings (`build`).
 
 ## 4. Tasks
 
@@ -190,6 +190,11 @@ python3 tools/make_icons.py --check       # icons up to date
 ```
 
 - `tests/units.test.js` – sizes, placeholders, languages, settings, installer texts.
+- `tests/routes.test.js` – routes, plain Node: saved and read back, a damaged or older settings file, a tool or
+  program that is gone (kept, "not found"), the type by content as the key, the popup's order, https only, a program
+  getting an awkward path whole (`tests/helpers.js` `argsProgram`: a shell script, on Windows an .exe compiled by
+  PowerShell's Add-Type); on Windows the "Open with" list from made-up keys under `HKCU\Software\Classes` (removed
+  after).
 - `tests/texts.test.js` – **no text written straight into the code or pages**, every key of `en.json` used and every
   key used present, other language files only with English keys. A new text goes into `en.json` first.
 - `tests/folder.test.js` – the Toolbox folder, plain Node (no Electron): the adapter under the format's code against
@@ -200,7 +205,10 @@ python3 tools/make_icons.py --check       # icons up to date
 - `tests/app.test.js` – the app started through Playwright: tray menu, drop window (a dropped or chosen file's name,
   size, type and the tools that take it – chosen through the window's file input, which has real paths), the
   Toolbox folder made at start and checked, a folder of another version left alone, one instance, Start with
-  Windows off and still off after a restart, the language setting, Quit.
+  Windows off and still off after a restart, the language setting, Quit; the popup (tools, Browse…, a website, Always
+  use, Change, Routes… → Remove, gone routes, 125 % and 150 % with the keyboard alone; on Windows the "Open with"
+  list), every job it sends checked by the format's checker. Browse's dialog and Electron's `startDrag` are stood
+  in for from the test (`app.evaluate`), the browser by `FRESING_TOOLBOX_BROWSER`.
 - `tests/windows/install-test.ps1` – GitHub's Windows machine only: builds the installer, installs it without
   questions, checks the files, Start-menu entry and autostart entry, starts the app as at login (the real
   `%USERPROFILE%\Toolbox` is made and passes the format's checker), starts it twice,
@@ -209,6 +217,7 @@ python3 tools/make_icons.py --check       # icons up to date
   Python with `jsonschema` for the format's checker.
 - The app keeps test hooks that do nothing unless set: `FRESING_TOOLBOX_DATA` (settings folder),
   `FRESING_TOOLBOX_STATUS` (a file the app writes its state to), `FRESING_TOOLBOX_LANG_DIR` (language files),
+  `FRESING_TOOLBOX_BROWSER` (a website route writes its address to this file instead of opening the browser),
   `FRESING_TOOLBOX_FOLDER` (the Toolbox folder; `tests/helpers.js` always sets it, so a test never touches the real
   one). The format's own `TOOLBOX_HOME` is obeyed too (FORMAT.md 2).
 - **The format's code is copied, never edited.** A new format version: `node tools/copy-format.js <checkout> <tag>`,

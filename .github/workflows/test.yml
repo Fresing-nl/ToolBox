@@ -1,5 +1,6 @@
 # Every push: the app's tests on Linux (under a virtual screen), and on Windows the installer built, installed,
-# started, tested and uninstalled (task 0004); the Toolbox folder and its adapter on both (task 0005).
+# started, tested and uninstalled (task 0004); the Toolbox folder and its adapter on both (task 0005); routes, programs
+# and the registry's "Open with" list (task 0006).
 name: test
 on:
   push:
@@ -41,8 +42,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: pip install jsonschema==4.26.0
-      - name: Unit, text and Toolbox-folder tests (a file held open, a junction)
-        run: node --test --test-concurrency=1 tests/units.test.js tests/texts.test.js tests/folder.test.js
+      - name: Unit, text, Toolbox-folder and route tests (a file held open, a junction, the "Open with" list)
+        run: node --test --test-concurrency=1 tests/units.test.js tests/texts.test.js tests/folder.test.js tests/routes.test.js
       - name: Build the installer
         run: npm run dist
       - name: Install, start, test, uninstall

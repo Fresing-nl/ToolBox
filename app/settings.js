@@ -1,5 +1,7 @@
 'use strict';
-// The router's own settings, in its app-data folder (not part of the shared format).
+// The router's own settings, in its app-data folder (not part of the shared format): language, Start with Windows,
+// and the routes (task 0006, app/routes.js). A file that is damaged or from an older version still loads: what can
+// be used is kept, the rest takes its default.
 const fs = require('fs');
 const path = require('path');
 
@@ -17,6 +19,7 @@ function load(dir) {
   const out = Object.assign({}, DEFAULTS);
   if (typeof stored.language === 'string') out.language = stored.language;
   if (typeof stored.startWithWindows === 'boolean') out.startWithWindows = stored.startWithWindows;
+  out.routes = require('./routes').clean(stored.routes);
   return out;
 }
 

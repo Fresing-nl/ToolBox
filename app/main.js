@@ -2,20 +2,28 @@
 // Fresing ToolBox – the router: a tray icon with its menu, one instance only (task 0004), the Toolbox folder and a
 // small drop window that shows a dropped file's type and the tools that take it (task 0005). Handing files to tools
 // comes in tasks 0006–0007.
+// Task 0006: the popup that asks where a file opens, the routes, "Always use", Routes… in the tray menu.
 
 const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, nativeImage } = require('electron');
+const { shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const i18n = require('./i18n');
 const settingsStore = require('./settings');
 const autostart = require('./autostart');
 const { RouterFolder, folderPath, TF } = require('./toolbox');
+const routes = require('./routes');
+const programs = require('./programs');
 
 const ICONS = path.join(__dirname, 'icons');
 
 // For the tests only: a separate settings folder, and a file the app keeps its state in.
 if (process.env.FRESING_TOOLBOX_DATA) app.setPath('userData', process.env.FRESING_TOOLBOX_DATA);
 const STATUS_FILE = process.env.FRESING_TOOLBOX_STATUS || '';
+// The drop window's size, with room for the popup (task 0006).
+const DROP_SIZE = { width: 440, height: 460 };
+// For the tests only: a website route writes its address to this file instead of opening the browser.
+const BROWSER_FILE = process.env.FRESING_TOOLBOX_BROWSER || '';
 
 const state = {
   tray: null,
@@ -28,6 +36,11 @@ const state = {
   lastDrop: null,
   lastLook: null,
   folder: null,
+  current: null,       // the file shown: { id, path (as dropped), real, name, type, typeName, ext, opened, result }
+  lastOpen: null,      // what the last hand-over did (for the tests)
+  lastDrag: null,      // the last file dragged out of the window (for the tests)
+  programList: [],     // the "Open with" list last shown
+  fileCount: 0,
 };
 
 function writeStatus() {
@@ -52,6 +65,9 @@ function writeStatusFile() {
     lastDrop: state.lastDrop,
     lastLook: state.lastLook,
     folder: state.folder ? state.folder.summary() : null,
+    lastOpen: state.lastOpen,
+    lastDrag: state.lastDrag,
+    routes: state.settings ? state.settings.routes : null,
   };
   fs.writeFileSync(STATUS_FILE + '.tmp', JSON.stringify(status, null, 2));
   // Windows refuses the rename while a reader has the file open: try a few times.
@@ -84,6 +100,7 @@ function buildMenu() {
   }));
   return Menu.buildFromTemplate([
     { id: 'open', label: t('menu.open'), click: () => showDropWindow() },
+    { id: 'routes', label: t('menu.routes'), click: () => showRoutes() },
     { type: 'separator' },
     {
       id: 'autostart',
@@ -135,6 +152,7 @@ function createDropWindow() {
     },
   });
   win.setMenu(null);
+  win.setSize(DROP_SIZE.width, DROP_SIZE.height);   // task 0006: room for the popup; fits 150 % on a 1024 × 768 screen
   // Closing the drop window only hides it; Quit in the tray menu ends the app.
   win.on('close', (event) => {
     if (!state.quitting) {
@@ -236,7 +254,181 @@ async function look(files) {
   seen.folder = folderView();
   state.lastLook = seen;
   writeStatus();
+  if (seen.kind === 'file') return decide(seen, first);
   return seen;
+}
+
+/** A file was looked at (task 0006): a default route that can be used opens it at once; otherwise (none, or gone)
+    the popup asks. */
+async function decide(seen, first) {
+  state.fileCount += 1;
+  const cur = {
+    id: state.fileCount, path: first.path, real: seen.real, name: first.name, type: seen.type, typeName: seen.typeName,
+    ext: seen.ext, opened: null, result: null,
+  };
+  state.current = cur;
+  const out = Object.assign({}, seen, { current: cur.id });
+  const d = routes.getDefault(state.settings.routes, cur.type);
+  const choice = d && routes.describe(state.settings.routes, d.route, seen.allTools || [], cur.type);
+  if (choice && choice.found) out.opened = await handOver(cur, choice, 'default');
+  else out.choose = chooseView(cur, seen.allTools || []);
+  return out;
+}
+
+// ---------------------------------------------------------------- routes and handing over (task 0006)
+function saveSettings() {
+  try {
+    settingsStore.save(app.getPath('userData'), state.settings);
+  } catch {
+    // kept in memory; written at the next change
+  }
+  writeStatus();
+}
+
+async function freshTools() {
+  try {
+    return state.folder ? await state.folder.tools() : [];
+  } catch {
+    return [];
+  }
+}
+
+/** the file the page asks about, when it is still the one shown */
+const currentFile = (id) => (state.current && state.current.id === id ? state.current : null);
+
+/** What the popup shows: the choices for the file's type, the one marked, and whether "Always use" is ticked. */
+function chooseView(cur, tools, marked) {
+  const list = routes.choices(state.settings.routes, tools, cur.type);
+  const d = routes.getDefault(state.settings.routes, cur.type);
+  if (!marked || !list.some((c) => c.key === marked)) {
+    marked = d ? routes.keyOf(d.route) : ((list.find((c) => c.found) || {}).key || null);
+  }
+  return { file: cur.id, name: cur.name, type: cur.type, typeName: cur.typeName, ext: cur.ext, choices: list, marked, always: !!d };
+}
+
+async function openWebsite(url) {
+  if (BROWSER_FILE) {
+    fs.appendFileSync(BROWSER_FILE, url + '\n');
+    return;
+  }
+  await shell.openExternal(url);
+}
+
+/** Hand the file over as the choice says: a job for a tool, a program started with it, a website opened. */
+async function handOver(cur, choice, via) {
+  const out = { file: cur.id, key: choice.key, kind: choice.kind, name: choice.name, via, ok: false };
+  if (!choice.found) out.code = 'not-found';
+  else {
+    try {
+      if (choice.kind === 'tool') {
+        out.job = await state.folder.send(choice.tool, choice.action, cur.real, cur.name);
+        out.ok = true;
+      } else if (choice.kind === 'program') {
+        Object.assign(out, await programs.startProgram(choice.path, cur.path));
+      } else {
+        await openWebsite(choice.url);
+        out.ok = true;
+      }
+    } catch (err) {
+      out.code = (err && err.code) || 'error';
+    }
+  }
+  if (out.ok) {
+    cur.opened = choice.key;
+    cur.result = out;
+  }
+  state.lastOpen = out;
+  writeStatus();
+  return out;
+}
+
+/** The popup's answer: hand the file to the choice, and keep or remove the default for its type. "Always use" set:
+    this choice becomes the default (once it worked); not set: the type has no default any more. In Change, picking
+    the choice the file already went to only changes the default. */
+async function openChosen({ file, key, always, change }) {
+  const cur = currentFile(file);
+  if (!cur || typeof key !== 'string') return null;
+  const choice = routes.choices(state.settings.routes, await freshTools(), cur.type).find((c) => c.key === key);
+  if (!choice) return { file, key, ok: false, code: 'not-found' };
+  const again = change && cur.opened === key && cur.result;
+  const result = again ? cur.result : await handOver(cur, choice, 'popup');
+  if (!always) routes.removeDefault(state.settings.routes, cur.type);
+  else if (result.ok) routes.setDefault(state.settings.routes, cur.type, routes.routeOf(key), cur.typeName);
+  saveSettings();
+  return result;
+}
+
+async function addProgram(cur, p, name) {
+  const route = routes.addOwn(state.settings.routes, { kind: 'program', path: p, name }, cur.type);
+  if (!route) return { error: 'program' };
+  saveSettings();
+  return chooseView(cur, await freshTools(), routes.keyOf({ kind: 'own', id: route.id }));
+}
+
+async function browse(cur) {
+  const win = state.dropWindow && !state.dropWindow.isDestroyed() ? state.dropWindow : undefined;
+  const windows = process.platform === 'win32';
+  const answer = await dialog.showOpenDialog(win, {
+    title: state.t('add.browse-title'),
+    properties: ['openFile'],
+    filters: windows ? [{ name: state.t('add.exe-filter'), extensions: ['exe'] }] : [],
+  });
+  if (!answer || answer.canceled || !answer.filePaths || !answer.filePaths[0]) return null;
+  const p = answer.filePaths[0];
+  let isFile = false;
+  try {
+    isFile = fs.statSync(p).isFile();
+  } catch {
+    isFile = false;
+  }
+  if (!isFile || (windows && !/\.exe$/i.test(p))) return { error: 'not-exe' };
+  return addProgram(cur, p);
+}
+
+async function addWebsite(cur, name, url) {
+  if (!routes.websiteUrl(url)) return { error: 'url' };
+  if (typeof name !== 'string' || !name.trim() || name.length > 200) return { error: 'name' };
+  const route = routes.addOwn(state.settings.routes, { kind: 'website', name, url }, cur.type);
+  if (!route) return { error: 'url' };
+  saveSettings();
+  return chooseView(cur, await freshTools(), routes.keyOf({ kind: 'own', id: route.id }));
+}
+
+/** Routes…: the defaults and own routes, and the names of the types they are for (as the folder knows them now) */
+async function routesView() {
+  const o = routes.overview(state.settings.routes, await freshTools());
+  let types = TF.TYPES;
+  try {
+    if (state.folder && state.folder.box) types = await state.folder.box.types();
+  } catch {
+    types = TF.TYPES;
+  }
+  o.typeNames = {};
+  for (const key of [...o.defaults.map((d) => d.type), ...o.own.flatMap((r) => r.types)]) {
+    const known = types.find((x) => x.id === key);
+    if (known) o.typeNames[key] = known.name;
+  }
+  return o;
+}
+
+let dragIcon = null;
+function startDrag(event, file) {
+  const cur = currentFile(file);
+  const win = state.dropWindow;
+  if (!cur || !win || win.isDestroyed() || event.sender.id !== win.webContents.id) return;
+  if (!dragIcon) dragIcon = nativeImage.createFromPath(path.join(ICONS, 'app_256px.png')).resize({ width: 32, height: 32 });
+  win.webContents.startDrag({ file: cur.path, icon: dragIcon });
+  state.lastDrag = { file: cur.id, path: cur.path };
+  writeStatus();
+}
+
+/** the drop window, showing Routes… */
+function showRoutes() {
+  showDropWindow();
+  const win = state.dropWindow;
+  const send = () => win.webContents.send('toolbox:show-routes');
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
+  else send();
 }
 
 async function connectFolder() {
@@ -278,6 +470,44 @@ function start() {
     if (!state.folder) return null;
     return look(list);
   });
+  const id = (v) => (v && Number.isInteger(v.file) ? v.file : -1);
+  ipcMain.handle('toolbox:open', (event, v) => openChosen({
+    file: id(v), key: v && v.key, always: !!(v && v.always), change: !!(v && v.change),
+  }));
+  ipcMain.handle('toolbox:change', async (event, v) => {
+    const cur = currentFile(id(v));
+    return cur ? chooseView(cur, await freshTools(), cur.opened) : null;
+  });
+  ipcMain.handle('toolbox:programs', async (event, v) => {
+    const cur = currentFile(id(v));
+    if (!cur) return null;
+    state.programList = await programs.openWithList(cur.ext);
+    writeStatus();
+    return { windows: process.platform === 'win32', list: state.programList.map((p) => ({ name: p.name, path: p.path })) };
+  });
+  ipcMain.handle('toolbox:add-program', (event, v) => {
+    const cur = currentFile(id(v));
+    const p = cur && Number.isInteger(v.index) ? state.programList[v.index] : null;
+    return p ? addProgram(cur, p.path, p.name) : null;
+  });
+  ipcMain.handle('toolbox:browse', (event, v) => {
+    const cur = currentFile(id(v));
+    return cur ? browse(cur) : null;
+  });
+  ipcMain.handle('toolbox:add-website', (event, v) => {
+    const cur = currentFile(id(v));
+    return cur ? addWebsite(cur, v.name, v.url) : null;
+  });
+  ipcMain.handle('toolbox:routes', () => routesView());
+  ipcMain.handle('toolbox:remove-default', (event, type) => {
+    if (routes.removeDefault(state.settings.routes, type)) saveSettings();
+    return routesView();
+  });
+  ipcMain.handle('toolbox:remove-own', (event, routeId) => {
+    if (routes.removeOwn(state.settings.routes, routeId)) saveSettings();
+    return routesView();
+  });
+  ipcMain.on('toolbox:drag', (event, file) => startDrag(event, file));
 
   createTray();
   createDropWindow();
@@ -306,3 +536,4 @@ if (!app.requestSingleInstanceLock()) {
 
 // For the tests (they run the app through Playwright): the parts they look at.
 globalThis.toolbox = { state, aboutTexts, setLanguage, setStartWithWindows, showDropWindow, quit };
+Object.assign(globalThis.toolbox, { showRoutes, saveSettings });

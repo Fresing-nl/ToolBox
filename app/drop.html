@@ -17,11 +17,59 @@
     <p id="type"></p>
     <p id="typenote"></p>
     <p id="tools"></p>
+    <p id="result" hidden><span id="result-text"></span><span class="sep"></span><button type="button" id="change" class="link" data-i18n="open.change"></button></p>
+    <div id="dragbox" hidden>
+      <p id="drag-why" data-i18n="open.drag"></p>
+      <div id="drag" draggable="true"><img src="icons/app_256px.png" alt=""><span id="drag-name"></span></div>
+    </div>
   </div>
   <p id="folder" hidden></p>
   <p id="note" data-i18n="drop.note"></p>
   <input type="file" id="pick" hidden>
 </main>
+
+<section id="choose" class="panel" hidden>
+  <h1 id="choose-title"></h1>
+  <p id="choose-type" class="muted"></p>
+  <ul id="choices" role="listbox" tabindex="0" aria-labelledby="choose-title"></ul>
+  <p id="choose-none" class="muted" data-i18n="choose.none" hidden></p>
+  <label class="tick"><input type="checkbox" id="always"><span id="always-label"></span></label>
+  <div class="buttons">
+    <button type="button" id="choose-cancel" data-i18n="choose.cancel"></button>
+    <button type="button" id="choose-open" class="primary" data-i18n="choose.open"></button>
+  </div>
+</section>
+
+<section id="add" class="panel" hidden>
+  <h1 id="add-title"></h1>
+  <h2 data-i18n="add.program"></h2>
+  <p id="programs-note" class="muted"></p>
+  <ul id="programs" role="listbox" tabindex="0" aria-labelledby="add-title"></ul>
+  <div class="row"><button type="button" id="browse" data-i18n="add.browse"></button><span id="browse-error" class="warn"></span></div>
+  <h2 data-i18n="add.website"></h2>
+  <label class="field"><span data-i18n="add.site-name"></span><input type="text" id="site-name" maxlength="200" spellcheck="false"></label>
+  <label class="field"><span data-i18n="add.site-url"></span><input type="url" id="site-url" maxlength="2048" spellcheck="false"></label>
+  <p id="site-error" class="warn"></p>
+  <div class="buttons">
+    <button type="button" id="add-back" data-i18n="add.back"></button>
+    <button type="button" id="site-add" class="primary" data-i18n="add.site-add"></button>
+  </div>
+</section>
+
+<section id="routes" class="panel" hidden>
+  <h1 data-i18n="routes.title"></h1>
+  <div class="scroll">
+    <h2 data-i18n="routes.defaults"></h2>
+    <ul id="defaults" class="plain"></ul>
+    <p id="defaults-none" class="muted" data-i18n="routes.defaults-none"></p>
+    <h2 data-i18n="routes.own"></h2>
+    <ul id="own" class="plain"></ul>
+    <p id="own-none" class="muted" data-i18n="routes.own-none"></p>
+  </div>
+  <div class="buttons">
+    <button type="button" id="routes-close" class="primary" data-i18n="routes.close"></button>
+  </div>
+</section>
 <script src="format.js"></script>
 <script src="drop.js"></script>
 </body>

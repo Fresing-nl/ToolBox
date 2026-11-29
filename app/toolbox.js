@@ -247,6 +247,17 @@ class RouterFolder {
     }));
   }
 
+  /** Hand a file to a tool of the format (task 0006): a job in its inbox (FORMAT.md 6.2), with the action given,
+      without asking for a result back (that is 0007). `name` is the name the file was dropped with. Returns the job
+      id; throws TbError when the tool would not take it (gone, no such action, wrong type, a name the format
+      refuses) or the folder cannot be used. */
+  async send(to, action, filePath, name = path.basename(filePath)) {
+    if (this.state !== 'ok') await this.connect();
+    if (!this.box) throw new TF.TbError('not-toolbox', 'the Toolbox folder cannot be used');   // not shown
+    const file = await adapter.fileAt(filePath).getFile();
+    return this.box.send({ to, action, files: [{ name, blob: file }], title: name });
+  }
+
   /** What a file on disk is, for the drop window: its type by content (FORMAT.md 5.3) and the tools that take it.
       The tools are read again at every look, so a tool added a moment ago is there. */
   async look(filePath) {
@@ -291,6 +302,9 @@ class RouterFolder {
       out.note = { kind: 'name', typeName: other ? other.name : '' };
     }
     out.tools = tools.filter((t) => t.actions.some((a) => a.accepts.includes(found.type))).map((t) => ({ id: t.id, name: t.name, open: t.open }));
+    // every tool with its actions, for the routes (not enumerable: the status file and the page need only the above)
+    Object.defineProperty(out, 'allTools', { value: tools, enumerable: false });
+    Object.defineProperty(out, 'real', { value: real, enumerable: false });
     return out;
   }
 }
