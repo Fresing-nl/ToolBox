@@ -1,9 +1,9 @@
 # 0012 – Installer and first start: the owner's 0004 findings, a pinning guide with pictures
 
-**Who:** worker · **Status:** open · **Lane:** Router (runs **beside 0006** by the owner's OK of 29 Nov 2026)
+**Who:** worker · **Status:** running · **Lane:** Router (runs **beside 0006** by the owner's OK of 29 Nov 2026)
 **Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0012-installer-and-first-start`, **made from
 `task/0005-router-folder`** (not from `main`: 0005 waits for the format's `v0.2` tag)
-**Started by:** (chat / date) · **Model:** Opus · Medium (Windows-only installer code) · **Merge:** worker stops at a pushed branch (see "Merge")
+**Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · Medium (Windows-only installer code) · **Merge:** worker stops at a pushed branch (see "Merge")
 
 ## Goal
 
