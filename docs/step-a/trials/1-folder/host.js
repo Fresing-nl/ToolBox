@@ -28,7 +28,9 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(BOX, 'toolbox-folder.json'), '{"format": "toolbox-folder", "version": "0.2"}\n');
     fs.mkdirSync(OTHER, { recursive: true });
   }
-  const ses = session.fromPartition('persist:tools');
+  // the tools' storage in a folder of its own, beside the app's data folder (which the uninstaller deletes)
+  const TOOLS_DATA = userData + '-tools';
+  const ses = session.fromPath(TOOLS_DATA);
   const asked = [];
   ses.setPermissionRequestHandler((wc, perm, cb, d) => {
     const origin = d.requestingUrl ? new URL(d.requestingUrl).origin : '';
@@ -40,7 +42,7 @@ app.whenReady().then(async () => {
 
   const win = new BaseWindow({ width: 900, height: 600, show: true });
   const view = (origin) => {
-    const v = new WebContentsView({ webPreferences: { partition: 'persist:tools', preload: PROFILE_ORIGINS.has(origin) ? path.join(__dirname, 'preload.js') : undefined, contextIsolation: true, sandbox: true } });
+    const v = new WebContentsView({ webPreferences: { session: ses, preload: PROFILE_ORIGINS.has(origin) ? path.join(__dirname, 'preload.js') : undefined, contextIsolation: true, sandbox: true } });
     win.contentView.addChildView(v); v.setBounds({ x: 0, y: 0, width: 900, height: 600 }); return v;
   };
   const drop = async (wc, folder) => {
@@ -60,6 +62,7 @@ app.whenReady().then(async () => {
   const t = view(TOOL); await t.webContents.loadURL(TOOL + '/');
   out('at start', await js(t.webContents, 'atStart()'));
   if (phase === 'first') {
+    out('storage folder', { separate: !TOOLS_DATA.startsWith(userData + path.sep), exists: fs.existsSync(TOOLS_DATA) });
     out('connect (one click, no picker)', await js(t.webContents, 'connect()'));
     out('on disk', { tools: fs.readdirSync(path.join(BOX, 'tools')).sort(), manifest: fs.existsSync(path.join(BOX, 'tools', 'nl.fresing.trial-tool', 'toolbox.json')) });
   } else {

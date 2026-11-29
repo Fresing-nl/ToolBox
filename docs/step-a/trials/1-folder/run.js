@@ -5,6 +5,10 @@ const data = fs.mkdtempSync(path.join(os.tmpdir(), 'step-a-trial1-'));
 const lines = [`Trial 1.1/1.2 · ${new Date().toISOString()} · ${process.platform} ${os.release()} · Electron ${require(path.join(E, 'package.json')).version}`,
   `Toolbox folder: ${process.env.TRIAL_HOME ? '(a made-up home folder)' : '<home folder>'}${path.sep}Toolbox`];
 for (const phase of ['first', 'again']) {
+  if (phase === 'again') {   // as the uninstaller does today (deleteAppDataOnUninstall): the app's data folder goes
+    fs.rmSync(data, { recursive: true, force: true });
+    lines.push(JSON.stringify({ step: 'between the two starts', check: "the app's data folder deleted, as the uninstaller does", gone: !fs.existsSync(data), toolsDataKept: fs.existsSync(data + '-tools') }));
+  }
   const o = execFileSync(electron, ['--no-sandbox', path.join(__dirname, 'host.js'), phase, data], { encoding: 'utf8', env: process.env, timeout: 90000 });
   for (const l of o.split(/\r?\n/)) if (l.startsWith('RESULT ')) lines.push(l.slice(7));
 }

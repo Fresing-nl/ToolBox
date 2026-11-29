@@ -1,8 +1,10 @@
-Trial 1.1/1.2 · 2026-11-29T21:45:33.110Z · linux 6.18.44-fc-v880 · Electron 45.2.3
+Trial 1.1/1.2 · 2026-11-29T22:10:17.046Z · linux 6.18.44-fc-v880 · Electron 45.2.3
 Toolbox folder: (a made-up home folder)/Toolbox
 {"phase":"first","platform":"linux","check":"at start","origin":"http://127.0.0.1:47611","house":null,"last":null,"remembered":"none"}
+{"phase":"first","platform":"linux","check":"storage folder","separate":true,"exists":true}
 {"phase":"first","platform":"linux","check":"connect (one click, no picker)","kind":"directory","name":"Toolbox","entries":"toolbox-folder.json,tools","permission":"granted","tools":"nl.fresing.trial-tool"}
 {"phase":"first","platform":"linux","check":"on disk","tools":["nl.fresing.trial-tool"],"manifest":true}
+{"step":"between the two starts","check":"the app's data folder deleted, as the uninstaller does","gone":true,"toolsDataKept":true}
 {"phase":"again","platform":"linux","check":"at start","origin":"http://127.0.0.1:47611","house":{"name":"Made-up house","saved":"phase 1"},"last":"Made-up house","remembered":"Toolbox","permission":"granted","tools":"nl.fresing.trial-tool"}
 {"phase":"again","platform":"linux","check":"picker with another id","page":"AbortError: Failed to execute 'showDirectoryPicker' on 'Window': Intercepted by Page.setInterceptFileChooserDialog()."}
 {"phase":"again","platform":"linux","check":"another folder dropped in","page":"kind=directory name=Not-the-Toolbox request=denied","asked":[]}

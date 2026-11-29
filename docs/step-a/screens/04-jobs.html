@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>4 · The job list</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  .wrap { padding: 20px 26px 34px; display: flex; flex-direction: column; gap: 14px; }
+  .row1 { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .chips { display: flex; gap: 6px; }
+  .chip { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .chip.on { border-color: var(--green); background: rgba(71,155,41,.1); color: var(--green-dark); }
+  .chip em { font-style: normal; font-weight: 400; color: var(--slate); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--slate); padding: 10px 12px; border-bottom: 1px solid var(--line); background: #FAFBFC; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--mist); vertical-align: top; font-size: 13px; }
+  td b { font-weight: 600; display: block; }
+  td .small { display: block; margin-top: 1px; }
+  .flow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .flow img, .flow .ph { width: 18px; height: 18px; border-radius: 4px; font-size: 8px; }
+  .flow .arr { color: var(--slate); }
+  .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  .meter { margin-top: 6px; max-width: 220px; }
+  tr.sel td { background: #F6FAF4; }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+  .c-time { white-space: nowrap; color: var(--slate); font-size: 12.5px; }
+  @media (max-width: 1100px) { .c-time, th.c-time { display: none; } .flow span.t { display: none; } td, th { padding-left: 9px; padding-right: 9px; } .wrap { padding: 16px 18px 32px; } }
+</style>
+<body data-tab="jobs" data-tabs="house render jobs">
+<main class="page">
+  <div class="wrap">
+    <div class="row1">
+      <div><div class="mono">Everything handed over through the Toolbox folder</div><h1>Jobs</h1></div>
+      <div class="chips"><span class="chip on">All <em>7</em></span><span class="chip">Working <em>1</em></span><span class="chip">Waiting <em>1</em></span><span class="chip">Done <em>4</em></span><span class="chip">Failed <em>1</em></span></div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <tr><th>File</th><th>From → to</th><th>State</th><th class="c-time">Sent</th><th style="text-align:right">&nbsp;</th></tr>
+        <tr class="sel">
+          <td><b>Testhuis.hpscene</b><span class="small">House scene · 18.4 MB · bake light</span></td>
+          <td><span class="flow"><img src="img/house-planner-icon.png" alt=""><span class="t">House Planner</span><span class="arr">→</span><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span></span></td>
+          <td><span class="state working">Working · 42 %</span><span class="small">Baking light · room 3 of 7 · about 4 min left</span><div class="meter"><i style="width:42%"></i></div></td>
+          <td class="c-time">14:12</td>
+          <td><div class="acts"><span class="btn sm">Show Fresing Render</span><span class="btn sm ghost">Stop</span></div></td>
+        </tr>
+        <tr>
+          <td><b>Bracket-plate.step</b><span class="small">STEP model · 2.1 MB · import STEP</span></td>
+          <td><span class="flow"><img src="img/ft-icon.svg" alt=""><span class="t">You (dropped)</span><span class="arr">→</span><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span></span></td>
+          <td><span class="state waiting">Waiting</span><span class="small">Fresing Render is busy with the bake – next in its inbox</span></td>
+          <td class="c-time">14:15</td>
+          <td><div class="acts"><span class="btn sm ghost">Stop</span></div></td>
+        </tr>
+        <tr>
+          <td><b>Testhuis.hpbake</b><span class="small">Baked light · 41 MB · a reply</span></td>
+          <td><span class="flow"><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span><span class="arr">→</span><img src="img/house-planner-icon.png" alt=""><span class="t">House Planner</span></span></td>
+          <td><span class="state done">Done</span><span class="small">Taken in by House Planner</span></td>
+          <td class="c-time">13:40</td>
+          <td><div class="acts"><span class="btn sm">Open in House Planner</span></div></td>
+        </tr>
+        <tr>
+          <td><b>Made-up bracket.step</b><span class="small">STEP model · 4.7 MB · import STEP</span></td>
+          <td><span class="flow"><img src="img/ft-icon.svg" alt=""><span class="t">You (dropped)</span><span class="arr">→</span><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span></span></td>
+          <td><span class="state done">Done</span><span class="small">Opened in Fresing Render</span></td>
+          <td class="c-time">13:02</td>
+          <td><div class="acts"><span class="btn sm ghost">Show in folder</span></div></td>
+        </tr>
+        <tr>
+          <td><b>Frame v2.step</b><span class="small">STEP model · 96 MB · import STEP</span></td>
+          <td><span class="flow"><img src="img/ft-icon.svg" alt=""><span class="t">You (dropped)</span><span class="arr">→</span><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span></span></td>
+          <td><span class="state failed">Failed</span><span class="small">Fresing Render: "Could not read the model: a face has no edges" (error)</span></td>
+          <td class="c-time">12:48</td>
+          <td><div class="acts"><span class="btn sm">Open with…</span><span class="btn sm ghost">Remove</span></div></td>
+        </tr>
+        <tr>
+          <td><b>Turntable.mp4</b><span class="small">Video · 12 MB · a reply</span></td>
+          <td><span class="flow"><img src="img/fresing-render-icon.svg" alt=""><span class="t">Fresing Render</span><span class="arr">→</span><img src="img/ft-icon.svg" alt=""><span class="t">Fresing ToolBox</span></span></td>
+          <td><span class="state done">Done</span><span class="small">Saved to Videos</span></td>
+          <td class="c-time">Yesterday</td>
+          <td><div class="acts"><span class="btn sm">Open</span><span class="btn sm ghost">Show in folder</span></div></td>
+        </tr>
+      </table>
+    </div>
+    <span class="small">A finished job leaves the Toolbox folder a day later (the format's clean-up); this list keeps its own line for each.</span>
+  </div>
+  <span class="guess">Drawing · jobs made up · the states are the format's (waiting, working, done, failed, cancelled) · what 0007 shows in the tray, here in full</span>
+</main>
+<script src="bar.js"></script>

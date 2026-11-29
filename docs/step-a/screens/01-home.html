@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>1 · Home – the tools</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  .homepage { display: grid; grid-template-columns: 1fr 320px; gap: 22px; height: 100%; padding: 22px 26px 34px; }
+  .main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+  .tile { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 148px; position: relative; }
+  .tile .top { display: flex; gap: 12px; align-items: flex-start; }
+  .tile h3 { margin: 1px 0 2px; font-size: 15px; font-weight: 600; }
+  .tile p { margin: 0; font-size: 12.5px; color: var(--slate); }
+  .tile .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tile.later { background: #F7F8F9; border-style: dashed; }
+  .tile.later h3 { color: var(--slate); }
+  .tile.chosen { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+  .conn { font-size: 12px; color: var(--green-dark); display: flex; align-items: center; gap: 6px; }
+  .conn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+  .route { padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+  .route .ph { width: 30px; height: 30px; border-radius: 7px; font-size: 16px; }
+  .route .ph.prog { background: var(--slate); }
+  .route .ph.plus { color: var(--slate); font-size: 18px; }
+  .folder { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  .folder code { font: 500 12.5px var(--mono); color: var(--charcoal); }
+  .route b { font-weight: 600; font-size: 13.5px; display: block; }
+  .route span { font-size: 12px; color: var(--slate); }
+  .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .drop { border: 2px dashed #B9C2CA; border-radius: 6px; padding: 18px 16px; text-align: center; background: var(--white); }
+  .drop b { display: block; font-size: 14.5px; margin: 6px 0 2px; }
+  .jobs { padding: 6px 0; }
+  .job { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 14px; border-top: 1px solid var(--mist); }
+  .job:first-of-type { border-top: 0; }
+  .job b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .job .small { grid-column: 1 / -1; }
+  .job .meter { grid-column: 1 / -1; margin-top: 4px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px 4px; }
+  @media (max-width: 1100px) { .homepage { grid-template-columns: 1fr 268px; gap: 16px; padding: 18px 18px 32px; } .grid, .routes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } .tile { min-height: 138px; } }
+</style>
+<body data-tab="home" data-tabs="house render">
+<main class="page">
+  <div class="homepage">
+    <section class="main">
+      <div>
+        <div class="mono">Fresing · your tools</div>
+        <h1>Tools</h1>
+      </div>
+      <div class="grid">
+        <article class="card tile chosen">
+          <div class="top"><img class="ticon" src="img/house-planner-icon.png" alt=""><div><h3>House Planner</h3><p>Plan a house, see it in 3D</p></div></div>
+          <div class="foot"><span class="conn">Open · Toolbox folder connected</span><span class="tag">web</span></div>
+        </article>
+        <article class="card tile">
+          <div class="top"><img class="ticon" src="img/fresing-render-icon.svg" alt=""><div><h3>Fresing Render</h3><p>Pictures and videos from STEP models</p></div></div>
+          <div class="foot"><span class="conn">Running · baking a house</span><span class="tag">program</span></div>
+        </article>
+        <article class="card tile later">
+          <div class="top"><span class="ticon ph dim">Fv</span><div><h3>Fresing Viewer</h3><p>Look at a STEP model, measure it, send it to Fresing Render</p></div></div>
+          <div class="foot"><span class="small">Coming – being designed</span><span class="tag">web</span></div>
+        </article>
+        <article class="card tile later">
+          <div class="top"><span class="ticon ph dim">Bj</span><div><h3>Bolted-joint calculator</h3><p>Preload and safety of a bolted joint</p></div></div>
+          <div class="foot"><span class="small">Not made yet</span><span class="tag">web</span></div>
+        </article>
+      </div>
+      <div>
+        <div class="mono" style="margin-bottom:8px">Your own routes · from Open with</div>
+        <div class="routes">
+          <div class="card route"><span class="ph prog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13"/></svg></span><div><b>Inventor</b><span>program · opens STEP models</span></div></div>
+          <div class="card route"><span class="ph prog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13"/></svg></span><div><b>PDF reader</b><span>program · opens PDF files</span></div></div>
+          <div class="card route" style="border-style:dashed;color:var(--slate)"><span class="ph dim plus">+</span><div><b style="color:var(--slate)">Add a route…</b><span>a program or a website</span></div></div>
+        </div>
+      </div>
+      <div class="card folder">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#479B29" stroke-width="1.7"><path d="M3 6.5h6l2 2h10V19H3z"/></svg>
+        <div style="flex:1;min-width:0"><div class="mono">Toolbox folder · version 0.2</div><code>C:\Users\&lt;name&gt;\Toolbox</code> <span class="small">· 3 tools have a manifest here</span></div>
+        <span class="btn sm">Open folder</span>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="drop">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#479B29" stroke-width="1.7"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+        <b>Drop a file anywhere</b>
+        <span class="small">Fresing ToolBox asks which tool opens it</span>
+      </div>
+      <div class="card jobs">
+        <div class="head"><h2>Jobs</h2><span class="btn ghost sm">All jobs →</span></div>
+        <div class="job"><b>Testhuis.hpscene</b><span class="state working">Working</span><span class="small">House Planner → Fresing Render · bake light</span><span class="meter"><i style="width:42%"></i></span></div>
+        <div class="job"><b>Made-up bracket.step</b><span class="state done">Done</span><span class="small">→ Fresing Render · import STEP · 14:02</span></div>
+        <div class="job"><b>Testhuis.hpbake</b><span class="state done">Done</span><span class="small">Fresing Render → House Planner · 13:40</span></div>
+        <div class="job"><b>Frame v2.step</b><span class="state failed">Failed</span><span class="small">Fresing Render could not read it</span></div>
+      </div>
+    </aside>
+  </div>
+  <span class="guess">Drawing · tools and jobs made up · the Viewer's and calculator's marks are placeholders</span>
+</main>
+<script src="bar.js"></script>
