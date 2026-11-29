@@ -22,7 +22,7 @@ branch from `task/0005-router-folder`, touching different files. Otherwise one r
 | 0003 | Plan step B: [docs/step-b-router.md](docs/step-b-router.md), with the owner's six answers | done (18 Nov 2026) | lead | – |
 | 0004 | [The router's skeleton: tray app, drop window, installer, tests](tasks/0004-router-skeleton.md) | done – the owner's test on his PC passed (21 Nov 2026); three small findings → 0008 | worker · Opus · High | `task/0004-router-skeleton` |
 | 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **waiting for the owner's `v0.2` tag** – done and green on GitHub (Linux, Windows) on the branch, built on `task/0011-format-0.2` `8cd350b`; after the tag: copy from the tag, test, **follow the marker rule of 0011 round 3 point 3** (rewrite an older marker, leave a newer one; the owner's steps 4 change with it), merge, release 0.2.0, owner's test (steps in the task file). Its findings for the Format lane went into 0011 round 3 | worker · Opus · High | `task/0005-router-folder` |
-| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **running** (worker chat, 29 Nov 2026), on a branch made from `task/0005-router-folder`; stops at a pushed branch until 0005 is merged | worker · Opus · High | `task/0006-popup-and-routes` |
+| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **done on its branch – WAITING FOR `v0.2`** (29 Nov 2026): green on GitHub (Linux; Windows against the installed app, the registry's "Open with" list); Windows-only code reviewed by a helper (12 findings, fixed or listed in the report). After 0005 is merged: merge `main` into it, test, merge, release 0.3.0, owner's test (steps in the report) | worker · Opus · High | `task/0006-popup-and-routes` |
 | 0012 | [Installer and first start: uninstaller closes the app and removes its tool folder, Fresing pictures, a pinning guide with pictures](tasks/0012-installer-and-first-start.md) | **done on its branch – WAITING FOR `v0.2`** (29 Nov 2026, `2c07af8`, green on GitHub Linux + Windows; Windows code reviewed by a helper chat). Merge order: 0005, 0006, 0012; then the owner's steps in the task file. Found: NSIS `RMDir /r` follows junctions (fixed; for "Things learned") | worker · Opus · Medium | `task/0012-installer-and-first-start` |
 | 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
 
@@ -37,7 +37,7 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 
 ## Waiting for the owner
 
-- Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (after 0006 has pushed, if it still runs); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report).
+- Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (0006 has pushed); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report). Then 0006 is merged and 0.3.0 released (its steps in its report).
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
 
