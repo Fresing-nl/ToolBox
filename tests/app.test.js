@@ -29,9 +29,9 @@ test('starts with the tray icon, its menu and the drop window', async () => {
     if (data) assert.ok(fs.existsSync(path.join(data, 'settings.json')), 'the first start writes the settings file');
     const items = await menuItems(app);
     assert.deepEqual(items.filter((i) => i.type !== 'separator').map((i) => i.id),
-      ['open', 'autostart', 'language', 'about', 'quit']);
+      ['open', 'autostart', 'language', 'about', 'pin-guide', 'quit']);
     assert.deepEqual(items.filter((i) => i.type !== 'separator').map((i) => i.label),
-      [en['menu.open'], en['menu.autostart'], en['menu.language'], en['menu.about'], en['menu.quit']]);
+      [en['menu.open'], en['menu.autostart'], en['menu.language'], en['menu.about'], en['menu.pin-guide'], en['menu.quit']]);
     const autostartItem = items.find((i) => i.id === 'autostart');
     assert.equal(autostartItem.type, 'checkbox');
     const language = items.find((i) => i.id === 'language');
@@ -276,4 +276,163 @@ test('Quit really quits', async () => {
   const code = await Promise.race([ended, new Promise((r) => setTimeout(() => r('still running'), 15000))]);
   assert.equal(code, 0);
   await app.close().catch(() => {});
+});
+
+// ---------------------------------------------------------------- task 0012: the pinning guide, --quit
+const MARKER = 'show-pin-guide';     // app/pin-guide.js, left by the installer
+// The installed app keeps its data in the real app-data folder, where the installer left the marker.
+const guideData = (name) => (INSTALLED ? path.join(process.env.APPDATA, 'Fresing ToolBox') : tempDir(name));
+const guideOpen = (app) => app.evaluate(() => { const w = globalThis.toolbox.state.guideWindow; return !!w && !w.isDestroyed() && w.isVisible(); });
+
+async function guidePage(app) {
+  return waitFor(async () => {
+    for (const page of app.windows()) {
+      if ((await page.url()).endsWith('guide.html')) return page;
+    }
+    return null;
+  }, 'the guide window');
+}
+
+test('the pinning guide shows by itself once after a first install: not at login, not again after Close', async () => {
+  const data = guideData('guide-once');
+  fs.mkdirSync(data, { recursive: true });
+  fs.rmSync(path.join(data, 'guide.json'), { force: true });
+  fs.writeFileSync(path.join(data, MARKER), '');
+  let app = await launch({ data: INSTALLED ? undefined : data, args: ['--autostart'] });
+  try {
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(await guideOpen(app), false, 'started by Windows at login: no guide');
+    assert.ok(fs.existsSync(path.join(data, MARKER)), 'and it is kept for the first start by the user');
+  } finally {
+    await closeApp(app);
+  }
+  app = await launch({ data: INSTALLED ? undefined : data });
+  try {
+    await waitFor(() => guideOpen(app), 'the guide to show by itself');
+    assert.equal(fs.existsSync(path.join(data, MARKER)), false, 'the marker is gone');
+    const page = await guidePage(app);
+    await waitFor(async () => (await page.textContent('#text')) === en['guide.step-1'], 'step 1');
+    assert.equal(await page.title(), en['guide.title']);
+    assert.equal(await page.textContent('#count'), fill('guide.step-count', { n: 1, count: 4 }));
+    assert.deepEqual(await page.$$eval('#picture .label', (els) => els.map((e) => e.textContent)), [en['guide.label.taskbar-settings']]);
+    assert.equal(await page.isDisabled('#back'), true);
+    for (let n = 2; n <= 4; n += 1) {
+      await page.click('#next');
+      assert.equal(await page.textContent('#text'), en['guide.step-' + n]);
+    }
+    assert.equal(await page.isDisabled('#next'), true, 'the last step');
+    assert.match(await page.getAttribute('#image', 'src'), /step-4\.svg$/);
+    await waitFor(() => page.evaluate(() => { const i = document.getElementById('image'); return i.complete && i.naturalWidth === 480; }), 'the picture to load');
+    await page.click('#close').catch(() => {});        // the page closes under the click
+    await waitFor(async () => !(await guideOpen(app)), 'Close to close the guide');
+    assert.equal(await app.evaluate(() => globalThis.toolbox.state.tray.isDestroyed()), false, 'the app keeps running');
+  } finally {
+    await closeApp(app);
+  }
+  app = await launch({ data: INSTALLED ? undefined : data });
+  try {
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(await guideOpen(app), false, 'not again after a restart');
+  } finally {
+    await closeApp(app);
+  }
+});
+
+test('the pinning guide opens from the tray menu; Esc closes it; "Don\'t show again" is kept', async () => {
+  const data = guideData('guide-menu');
+  fs.mkdirSync(data, { recursive: true });
+  fs.rmSync(path.join(data, 'guide.json'), { force: true });
+  fs.rmSync(path.join(data, MARKER), { force: true });
+  let app = await launch({ data: INSTALLED ? undefined : data, args: ['--autostart'] });
+  try {
+    assert.equal(await guideOpen(app), false);
+    await clickMenu(app, 'pin-guide');
+    let page = await guidePage(app);
+    await waitFor(() => guideOpen(app), 'the guide from the menu');
+    await waitFor(async () => (await page.textContent('#text')) === en['guide.step-1'], 'its texts');
+    await page.keyboard.press('Escape').catch(() => {});
+    await waitFor(async () => !(await guideOpen(app)), 'Esc to close it');
+    await clickMenu(app, 'pin-guide');
+    await waitFor(() => guideOpen(app), 'the guide again');
+    page = await guidePage(app);
+    await waitFor(async () => (await page.textContent('#dont-show')) === en['guide.dont-show'], 'its texts');
+    await page.click('#dont-show').catch(() => {});
+    await waitFor(async () => !(await guideOpen(app)), '"Don\'t show again" to close it');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'guide.json'), 'utf8')).dontShowAgain, true);
+  } finally {
+    await closeApp(app);
+  }
+  fs.writeFileSync(path.join(data, MARKER), '');      // even a marker does not bring it back
+  app = await launch({ data: INSTALLED ? undefined : data });
+  try {
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(await guideOpen(app), false, '"Don\'t show again" wins');
+    await clickMenu(app, 'pin-guide');
+    await waitFor(() => guideOpen(app), 'the menu still opens it');
+  } finally {
+    await closeApp(app);
+    fs.rmSync(path.join(data, MARKER), { force: true });
+    fs.rmSync(path.join(data, 'guide.json'), { force: true });
+  }
+});
+
+for (const scale of [1.25, 1.5]) {
+  test(`the pinning guide fits at ${scale * 100} % scaling: on the screen, nothing cut off`, async () => {
+    const app = await launch({ data: INSTALLED ? undefined : tempDir('guide-scale'), args: ['--autostart', '--force-device-scale-factor=' + scale] });
+    try {
+      await clickMenu(app, 'pin-guide');
+      await waitFor(() => guideOpen(app), 'the guide');
+      const page = await guidePage(app);
+      await waitFor(async () => (await page.textContent('#text')) === en['guide.step-1'], 'its texts');
+      const fit = await app.evaluate(({ screen }) => {
+        const w = globalThis.toolbox.state.guideWindow;
+        const b = w.getBounds();
+        const area = screen.getDisplayMatching(b).workArea;
+        return { scale: screen.getDisplayMatching(b).scaleFactor, b, area, full: w.getContentBounds().height >= 470 };
+      });
+      assert.equal(fit.scale, scale);
+      for (let n = 1; n <= 4; n += 1) {
+        const cut = await page.evaluate((full) => {
+          const out = [];
+          const main = document.querySelector('main');
+          if (full && main.scrollHeight > main.clientHeight + 1) out.push('the page scrolls: ' + main.scrollHeight + ' > ' + main.clientHeight);
+          for (const el of document.querySelectorAll('button, #picture .label > span, h1, p')) {
+            if (el.scrollWidth > el.clientWidth + 1) out.push((el.id || el.textContent) + ' is cut off');
+          }
+          const r = document.querySelector('footer').getBoundingClientRect();
+          if (r.bottom > window.innerHeight + 1 || r.right > window.innerWidth + 1) out.push('the buttons are outside the window');
+          return out;
+        }, fit.full);
+        assert.deepEqual(cut, [], 'step ' + n);
+        if (n < 4) await page.click('#next');
+      }
+      // The window fits on a 1366 × 768 screen at 125 % and a 1920 × 1080 screen at 150 % (work area ≥ 566 px high);
+      // on a smaller screen (as a test machine's) it is made lower, inside the work area, and its page scrolls.
+      assert.ok(fit.b.height <= 566 && fit.b.width <= 1000, JSON.stringify(fit.b));
+      assert.ok(fit.full || fit.b.height <= fit.area.height, 'lower on a small screen: ' + JSON.stringify(fit));
+    } finally {
+      await closeApp(app);
+    }
+  });
+}
+
+test('a start with --quit closes the running copy as Quit does; with none running it starts nothing', async () => {
+  const data = dataDir('quit-arg');
+  const folder = path.join(tempDir('quit-arg'), 'Toolbox');
+  const app = await launch({ data, folder, args: ['--autostart'] });
+  const proc = app.process();
+  const ended = new Promise((resolve) => proc.once('exit', (code) => resolve(code)));
+  await waitFor(async () => { const f = await folderState(app); return f && f.state === 'ok'; }, 'the folder');
+  assert.ok(fs.existsSync(path.join(folder, 'tools', 'nl.fresing.toolbox', 'alive.json')));
+  assert.equal(await runPlain({ data, folder, args: ['--quit'] }), 0, 'the start with --quit ends');
+  const code = await Promise.race([ended, new Promise((r) => setTimeout(() => r('still running'), 15000))]);
+  assert.equal(code, 0, 'the running copy quit');
+  await app.close().catch(() => {});
+  assert.equal(fs.existsSync(path.join(folder, 'tools', 'nl.fresing.toolbox', 'alive.json')), false, 'as Quit: alive.json is gone');
+
+  const empty = dataDir('quit-none');
+  const none = path.join(tempDir('quit-none'), 'Toolbox');
+  assert.equal(await runPlain({ data: empty, folder: none, args: ['--quit'] }), 0);
+  assert.equal(fs.existsSync(none), false, 'no Toolbox folder made');
+  if (empty) assert.equal(fs.existsSync(path.join(empty, 'settings.json')), false, 'no settings written');
 });

@@ -1,7 +1,9 @@
-# Fresing ToolBox – the install test on GitHub's Windows machine (task 0004). Windows only.
+# Fresing ToolBox – the install test on GitHub's Windows machine (tasks 0004, 0005, 0012). Windows only.
 # Installs the built installer without questions (/S), checks what it installed, starts the app as Windows would at
-# login, starts it a second time, runs the app tests against the installed app, uninstalls it and checks that
-# nothing is left behind. Ends with the number of failed checks as its exit code.
+# login, starts it a second time, shows the pinning guide once, closes it with --quit, runs the app tests against the
+# installed app, installs again over the running app, uninstalls it while it runs and checks that nothing is left
+# behind but the shared Toolbox folder (and another tool's folder in it); then once more with a linked tools folder,
+# which the uninstaller must leave alone. Ends with the number of failed checks as its exit code.
 $ErrorActionPreference = 'Stop'
 $started = Get-Date
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
@@ -16,6 +18,8 @@ $runName = 'nl.fresing.toolbox'
 $appData = Join-Path $env:APPDATA 'Fresing ToolBox'
 $status = Join-Path $env:RUNNER_TEMP 'toolbox-status.json'
 $toolbox = Join-Path $env:USERPROFILE 'Toolbox'
+$routerFolder = Join-Path $toolbox 'tools\nl.fresing.toolbox'
+$guideMarker = Join-Path $appData 'show-pin-guide'
 $script:failed = 0
 
 function Check([bool]$ok, [string]$what) {
@@ -49,6 +53,38 @@ function WaitStatus([scriptblock]$cond, [int]$seconds) {
     Start-Sleep -Milliseconds 250
   } while ((Get-Date) -lt $end)
   return $st
+}
+
+# Start the installed app with the status file, and wait for its tray icon.
+function StartApp([string[]]$arguments) {
+  Remove-Item $status -ErrorAction SilentlyContinue
+  $env:FRESING_TOOLBOX_STATUS = $status
+  if ($arguments) { $pr = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru } else { $pr = Start-Process -FilePath $exe -PassThru }
+  Remove-Item env:FRESING_TOOLBOX_STATUS
+  $st = WaitStatus { param($st) $st.tray } 30
+  return @($pr, $st)
+}
+
+# A start with --quit: asks the running copy to quit as Quit in its menu does (task 0012).
+function QuitApp {
+  $q = Start-Process -FilePath $exe -ArgumentList '--quit' -PassThru
+  if (-not $q.WaitForExit(20000)) { return -1 }
+  return $q.ExitCode
+}
+
+# Run the uninstaller as electron-builder runs an old one for an update: a copy outside the app folder, with
+# _?=<app folder>, so it runs in this process's sight and its exit code is its own (the uninstaller started in place
+# copies itself away and returns at once).
+function Uninstall {
+  $copy = Join-Path $env:RUNNER_TEMP 'toolbox-uninstaller.exe'
+  Copy-Item $uninstaller $copy -Force
+  $t0 = Get-Date
+  $u = Start-Process -FilePath $copy -ArgumentList '/S', "_?=$installDir" -Wait -PassThru
+  Write-Host "Uninstall took $([math]::Round(((Get-Date) - $t0).TotalSeconds, 1)) s"
+  Remove-Item $copy -Force -ErrorAction SilentlyContinue
+  # The uninstaller removes the app folder last: whatever is left of it (the folder itself) goes with a moment's wait.
+  for ($i = 0; $i -lt 40 -and (Test-Path $installDir); $i++) { Start-Sleep -Milliseconds 250 }
+  return $u.ExitCode
 }
 
 function MainProcesses {
@@ -98,6 +134,7 @@ $run = RegValue $runKey $runName
 Check ($run -eq "`"$exe`" --autostart") "Start with Windows is on after install ($run)"
 Check (@(UninstallEntries 'HKCU').Count -eq 1) 'one entry in Settings > Apps, for this user'
 Check (@(UninstallEntries 'HKLM').Count -eq 0) 'nothing for all users (no administrator rights used)'
+Check (Test-Path $guideMarker) "the installer left the pinning guide's marker (a first install)"
 
 try {
 # 2. Start it as Windows does at login, and see the tray icon made.
@@ -108,6 +145,8 @@ Check ($state -and $state.tray) 'the installed app shows its tray icon'
 Check (-not $proc.HasExited) 'the tray process runs'
 Check ($state -and $state.autostartRegistered -eq $true) 'the app sees its own Start with Windows entry'
 Check ($state -and $state.dropWindowVisible -eq $false) 'started at login: no window, only the tray icon'
+Check ($state -and $state.guideVisible -eq $false) 'started at login: no pinning guide'
+Check (Test-Path $guideMarker) 'the marker waits for the first start by the user'
 
 # The Toolbox folder (task 0005): made at the first start in the user's home folder, with the router's manifest and
 # alive.json, and the format's own checker passes it.
@@ -129,6 +168,27 @@ Stop-Process -Id $proc.Id -Force
 Start-Sleep -Seconds 2
 Remove-Item env:FRESING_TOOLBOX_STATUS
 
+# 2b. The first start by the user shows the pinning guide (task 0012); --quit closes the app as Quit does; the next
+# start shows no guide.
+$proc, $state = StartApp @()
+$state = WaitStatus { param($st) $st.guideVisible } 20
+Check ($state -and $state.guideVisible) 'the first start by the user shows the pinning guide'
+Check (-not (Test-Path $guideMarker)) "the guide's marker is gone"
+$state = WaitStatus { param($st) $st.folder -and $st.folder.state -eq 'ok' } 20
+Check (Test-Path (Join-Path $routerFolder 'alive.json')) 'alive.json while it runs'
+$code = QuitApp
+Check ($code -eq 0) "a start with --quit ends by itself (got $code)"
+Check ($proc.WaitForExit(15000)) 'the running copy quits on --quit'
+Check (-not (Test-Path (Join-Path $routerFolder 'alive.json'))) 'as Quit does: alive.json is gone'
+$proc, $state = StartApp @()
+Start-Sleep -Seconds 3
+$state = ReadStatus
+Check ($state -and $state.tray -and $state.guideVisible -eq $false) 'the next start: no guide'
+$code = QuitApp
+Check ($code -eq 0 -and $proc.WaitForExit(15000)) 'quit again'
+$code = QuitApp
+Check ($code -eq 0 -and (MainProcesses).Count -eq 0) '--quit with nothing running ends and starts nothing'
+
 # 3. The app tests, against the installed app: menu, drop window, one instance, the switch in the registry, Quit.
 $env:TOOLBOX_EXE = $exe
 Push-Location $root
@@ -147,25 +207,52 @@ $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
 $settings.startWithWindows = $false
 $settings | ConvertTo-Json | Set-Content $settingsFile -Encoding utf8
 Remove-ItemProperty -Path $runKey -Name $runName
+# … over the running app, which the installer closes without a question (task 0012).
+$proc, $state = StartApp @('--autostart')
+Check ($state -and $state.tray) 'the app runs before installing again'
 $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
-Check ($p.ExitCode -eq 0) "installing again ends with 0 (got $($p.ExitCode))"
+Check ($p.ExitCode -eq 0) "installing again over the running app ends with 0 (got $($p.ExitCode))"
+Check ($proc.HasExited) 'the installer closed the running app'
+Check ((MainProcesses).Count -eq 0) 'no process left of it'
+Check (Test-Path (Join-Path $routerFolder 'toolbox.json')) "an update keeps the router's tool folder"
+Check (-not (Test-Path $guideMarker)) 'an update leaves no pinning-guide marker'
 Check ((RegValue $runKey $runName) -eq $null) 'installing again does not switch Start with Windows back on'
 Check ((Get-Content $settingsFile -Raw | ConvertFrom-Json).startWithWindows -eq $false) 'installing again keeps the settings'
 # Back on, so the uninstall below must remove it.
 New-ItemProperty -Path $runKey -Name $runName -Value "`"$exe`" --autostart" -PropertyType String | Out-Null
 } finally {
 
-# 4. Uninstall, without questions (also when a step above stopped the script). The uninstaller copies itself away and
-# returns at once: wait for its last step, the removal of its entry in Settings > Apps.
+# 4. Uninstall, without questions (also when a step above stopped the script), while the app runs: the uninstaller
+# closes it by itself (task 0012). Beside the router's folder: a made-up second tool, and inside the router's folder
+# a junction and a folder link to folders outside, which must survive.
 Get-Process -Name 'Fresing ToolBox' -ErrorAction SilentlyContinue | Stop-Process -Force
-$t0 = Get-Date
-Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait
-for ($i = 0; $i -lt 120 -and ((Test-Path $installDir) -or @(UninstallEntries 'HKCU').Count -gt 0); $i++) {
-  Start-Sleep -Milliseconds 500
+$other = Join-Path $toolbox 'tools\com.example.other'
+New-Item -ItemType Directory -Force $other | Out-Null
+Set-Content (Join-Path $other 'toolbox.json') '{"made up": "another tool, for the test"}'
+$outside = Join-Path $env:RUNNER_TEMP 'toolbox-outside'
+foreach ($kind in @('Junction', 'SymbolicLink')) {
+  New-Item -ItemType Directory -Force (Join-Path $outside $kind) | Out-Null
+  Set-Content (Join-Path $outside "$kind\keep.txt") 'must stay'
 }
+$running = $false
+if (Test-Path $exe) {
+  $proc, $state = StartApp @('--autostart')
+  $state = WaitStatus { param($st) $st.folder -and $st.folder.state -eq 'ok' } 20
+  $running = [bool]($state -and $state.tray)
+}
+Check $running 'the app runs before uninstalling'
+foreach ($kind in @('Junction', 'SymbolicLink')) {
+  try {
+    New-Item -ItemType $kind -Path (Join-Path $routerFolder "linked-$kind") -Target (Join-Path $outside $kind) | Out-Null
+  } catch { Write-Host "      could not make a $kind ($_)" }
+}
+Check (Test-Path (Join-Path $routerFolder 'linked-Junction\keep.txt')) 'a junction inside the router folder, for the test'
+$code = Uninstall
+Check ($code -eq 0) "the uninstaller ends with 0, the app running (got $code)"
+for ($i = 0; $i -lt 60 -and @(UninstallEntries 'HKCU').Count -gt 0; $i++) { Start-Sleep -Milliseconds 500 }
 Start-Sleep -Seconds 1
 }
-Write-Host "Uninstall took $([math]::Round(((Get-Date) - $t0).TotalSeconds, 1)) s"
+Check ($proc -and $proc.HasExited) 'the uninstaller closed the running app without a question'
 Check (-not (Test-Path $installDir)) 'the app folder is gone'
 Check (-not (Test-Path $startMenuLink)) 'the Start-menu entry is gone'
 Check ((RegValue $runKey $runName) -eq $null) 'the Start with Windows entry is gone'
@@ -174,9 +261,14 @@ Check (@(UninstallEntries 'HKCU').Count -eq 0) 'the entry in Settings > Apps is 
 Check (-not (Test-Path $appData)) "the app's own data folder is gone"
 Check (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'fresing-toolbox-updater'))) "the installer's own copy for updates is gone"
 Check ((MainProcesses).Count -eq 0) 'no process left'
-# The Toolbox folder is shared by every tool and stays. The router's own tool folder in it should go with an uninstall
-# (FORMAT.md 2) – the uninstaller does not do that yet (task 0008).
+# The Toolbox folder is shared by every tool and stays; the router's own tool folder goes with it (FORMAT.md 2, task
+# 0012), and nothing outside it: not another tool's folder, not what a link inside it points to.
+Check (-not (Test-Path $routerFolder)) "the router's tool folder is gone ($routerFolder)"
 Check (Test-Path (Join-Path $toolbox 'toolbox-folder.json')) 'the shared Toolbox folder stays'
+Check (Test-Path (Join-Path $other 'toolbox.json')) "another tool's folder stays"
+foreach ($kind in @('Junction', 'SymbolicLink')) {
+  Check (Test-Path (Join-Path $outside "$kind\keep.txt")) "what a $kind inside the router's folder points to stays"
+}
 Check (-not (Test-Path "HKCU:\Software\Classes\AppUserModelId\$runName")) 'no AppUserModelId entry left'
 
 $after = Snapshot
@@ -189,6 +281,20 @@ foreach ($l in $new) {
   if ($l -match $ours) { Write-Host "      left behind: $l" } else { Write-Host "      new, not ours (ignored): $l" }
 }
 Check ($left.Count -eq 0) "nothing of ours is left behind ($($left.Count) items)"
+
+# 5. A Toolbox folder whose tools folder is a junction (moved elsewhere by the user): the uninstaller leaves it alone,
+# as the app does (task 0012).
+$p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+Check ($p.ExitCode -eq 0) "installed again for the link case (got $($p.ExitCode))"
+$elsewhere = Join-Path $env:RUNNER_TEMP 'toolbox-tools-elsewhere'
+Move-Item (Join-Path $toolbox 'tools') $elsewhere
+New-Item -ItemType Directory -Force (Join-Path $elsewhere 'nl.fresing.toolbox') | Out-Null
+Set-Content (Join-Path $elsewhere 'nl.fresing.toolbox\toolbox.json') '{"made up": "the router, behind a junction"}'
+New-Item -ItemType Junction -Path (Join-Path $toolbox 'tools') -Target $elsewhere | Out-Null
+$code = Uninstall
+Check ($code -eq 0) "uninstalled again (got $code)"
+Check (Test-Path (Join-Path $elsewhere 'nl.fresing.toolbox\toolbox.json')) 'a linked tools folder is left alone'
+Check (-not (Test-Path $installDir)) 'the app folder is gone again'
 
 Write-Host "The install test took $([math]::Round(((Get-Date) - $started).TotalSeconds)) s; $script:failed failed."
 exit $script:failed

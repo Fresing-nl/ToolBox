@@ -56,6 +56,9 @@
       "deleteAppDataOnUninstall": true,
       "installerIcon": "brand/fresing-toolbox.ico",
       "uninstallerIcon": "brand/fresing-toolbox.ico",
+      "installerSidebar": "installer/installerSidebar.bmp",
+      "uninstallerSidebar": "installer/installerSidebar.bmp",
+      "installerHeader": "installer/installerHeader.bmp",
       "uninstallDisplayName": "Fresing ToolBox",
       "include": "installer/installer.nsh",
       "artifactName": "Fresing-ToolBox-Setup-${version}.exe"

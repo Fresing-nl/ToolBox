@@ -3,19 +3,23 @@
 // small drop window that shows a dropped file's type and the tools that take it (task 0005). Handing files to tools
 // comes in tasks 0006–0007.
 
-const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const i18n = require('./i18n');
 const settingsStore = require('./settings');
 const autostart = require('./autostart');
 const { RouterFolder, folderPath, TF } = require('./toolbox');
+const pinGuide = require('./pin-guide');
 
 const ICONS = path.join(__dirname, 'icons');
 
 // For the tests only: a separate settings folder, and a file the app keeps its state in.
 if (process.env.FRESING_TOOLBOX_DATA) app.setPath('userData', process.env.FRESING_TOOLBOX_DATA);
 const STATUS_FILE = process.env.FRESING_TOOLBOX_STATUS || '';
+// A start with --quit (the installer and uninstaller do that, task 0012) asks the running copy to quit as Quit in its
+// menu does, and ends at once; with no copy running it does nothing.
+const QUIT_ASKED = process.argv.includes('--quit');
 
 const state = {
   tray: null,
@@ -28,6 +32,7 @@ const state = {
   lastDrop: null,
   lastLook: null,
   folder: null,
+  guideWindow: null,
 };
 
 function writeStatus() {
@@ -52,6 +57,7 @@ function writeStatusFile() {
     lastDrop: state.lastDrop,
     lastLook: state.lastLook,
     folder: state.folder ? state.folder.summary() : null,
+    guideVisible: !!state.guideWindow && !state.guideWindow.isDestroyed() && state.guideWindow.isVisible(),
   };
   fs.writeFileSync(STATUS_FILE + '.tmp', JSON.stringify(status, null, 2));
   // Windows refuses the rename while a reader has the file open: try a few times.
@@ -94,6 +100,7 @@ function buildMenu() {
     },
     { id: 'language', label: t('menu.language'), submenu: languages },
     { id: 'about', label: t('menu.about'), click: () => showAbout() },
+    { id: 'pin-guide', label: t('menu.pin-guide'), click: () => showGuide() },
     { type: 'separator' },
     { id: 'quit', label: t('menu.quit'), click: () => quit() },
   ]);
@@ -183,6 +190,7 @@ function setLanguage(code) {
     state.dropWindow.setTitle(state.t('drop.title'));
     state.dropWindow.webContents.send('toolbox:texts-changed');
   }
+  if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.webContents.send('guide:texts-changed');
   writeStatus();
 }
 
@@ -207,6 +215,58 @@ function showAbout() {
     icon: nativeImage.createFromPath(path.join(ICONS, 'app_256px.png')),
     noLink: true,
   });
+}
+
+// ---------------------------------------------------------------- the pinning guide (task 0012)
+// Windows 11 puts a new tray icon under ^; only the user can bring it out next to the clock. A small window shows how,
+// by itself once after the first install (app/pin-guide.js), and from the tray menu.
+const GUIDE_HEIGHT = 470;
+
+function showGuide() {
+  if (state.guideWindow && !state.guideWindow.isDestroyed()) {
+    state.guideWindow.show();
+    state.guideWindow.focus();
+    return state.guideWindow;
+  }
+  // 520 × 470 fits a 1366 × 768 screen at 125 % and a 1920 × 1080 screen at 150 %; on a smaller screen the window
+  // is made lower and its page scrolls (the buttons stay at the foot).
+  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const win = new BrowserWindow({
+    width: 520,
+    height: Math.min(GUIDE_HEIGHT, area.height - 48),
+    useContentSize: true,
+    show: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    fullscreenable: false,
+    title: state.t('guide.title'),
+    icon: path.join(ICONS, 'app_256px.png'),
+    backgroundColor: '#1A2027',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'guide', 'preload.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      spellcheck: false,
+    },
+  });
+  win.setMenu(null);
+  win.on('show', writeStatus);
+  win.on('closed', () => {
+    state.guideWindow = null;
+    writeStatus();
+  });
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.once('ready-to-show', () => {
+    win.show();
+    win.focus();
+  });
+  win.loadFile(path.join(__dirname, 'guide', 'guide.html'));
+  state.guideWindow = win;
+  return win;
 }
 
 function quit() {
@@ -264,6 +324,11 @@ function start() {
   autostart.sync(app, state.settings.startWithWindows);
 
   ipcMain.handle('toolbox:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
+  ipcMain.handle('guide:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
+  ipcMain.on('guide:close', (event, dontShowAgain) => {
+    if (dontShowAgain === true) pinGuide.setDontShowAgain(app.getPath('userData'));
+    if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.close();
+  });
   ipcMain.handle('toolbox:folder', () => folderView());
   ipcMain.handle('toolbox:dropped', async (event, files) => {
     if (!Array.isArray(files)) return null;
@@ -283,15 +348,27 @@ function start() {
   createDropWindow();
   // Started by Windows at login: stay in the tray. Started by the user: show the drop window.
   if (!process.argv.includes('--autostart')) showDropWindow();
+  // Once after the first install, at the first start by the user (not at login): how to pin the icon.
+  if (pinGuide.due(app.getPath('userData'))) {
+    pinGuide.shown(app.getPath('userData'));
+    showGuide();
+  }
   writeStatus();
   connectFolder();
 }
 
-if (!app.requestSingleInstanceLock()) {
-  // A second start: the first instance gets 'second-instance' and shows its drop window.
+if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
+  // A second start: the first instance gets 'second-instance' and shows its drop window (or quits, for --quit).
+  app.exit(0);
+} else if (QUIT_ASKED) {
+  // Asked to quit, and no copy is running: nothing to do, and nothing is started.
   app.exit(0);
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (event, argv, workingDirectory, data) => {
+    if ((data && data.quit === true) || (Array.isArray(argv) && argv.includes('--quit'))) {
+      quit();
+      return;
+    }
     state.secondInstances += 1;
     if (state.t) showDropWindow();
     writeStatus();
@@ -305,4 +382,4 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // For the tests (they run the app through Playwright): the parts they look at.
-globalThis.toolbox = { state, aboutTexts, setLanguage, setStartWithWindows, showDropWindow, quit };
+globalThis.toolbox = { state, aboutTexts, setLanguage, setStartWithWindows, showDropWindow, quit, showGuide };

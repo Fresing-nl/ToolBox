@@ -24,6 +24,8 @@ jobs:
       - run: pip install -r tools/requirements.txt
       - name: Icons up to date
         run: python3 tools/make_icons.py --check
+      - name: Installer and guide pictures up to date
+        run: python3 tools/make_pictures.py --check
       - name: Tests (units, texts, the Toolbox folder, the app under a virtual screen)
         run: xvfb-run -a npm test
 
