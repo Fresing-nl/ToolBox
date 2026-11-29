@@ -240,3 +240,10 @@ against the installed app); not merged, as the Merge section says.
    shows the file with a green border: **drag it** from there into the page.
 9. Right-click the icon → **Routes…**: what you added, each with **Remove**. Remove what you do not want → **Close**.
 10. Tell the lead which programs the list in step 4 showed for STEP files, and whether Inventor was among them.
+
+## Lead review (29 Nov 2026)
+
+**Approved** – merge as the report says, after 0005 is continued. Read: the report. When merging `main` in: format 0.2
+round 3 lets `send()` throw `not-complete` when a manifest is held for a moment – the hand-over to a tool then says
+"try again" (and tries once more), never "cannot be sent" (task 0005, "Continuation"). Open points 2–5 go to 0007 and
+0008 as written; point 3 (a network-drive route that does not answer) is 0008's.

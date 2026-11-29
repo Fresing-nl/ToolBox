@@ -217,4 +217,6 @@ python3 tools/make_icons.py --check       # icons up to date (pip install -r too
 - A chat gets push rights only to the repositories the owner's opening sentence names; with only ToolBox named,
   the lead post was read-only. A lead may not write a push permission into this file by itself – the owner
   decides it (20 Nov 2026).
+- NSIS's `RMDir /r` goes **into** a junction or folder link and deletes what it points to. Walk a folder without
+  entering links, remove each link itself, then `RMDir /r` (task 0012, found on GitHub's Windows machine, 29 Nov 2026).
 - More, about the format itself: `toolbox-format/CLAUDE.md`, "Things learned".

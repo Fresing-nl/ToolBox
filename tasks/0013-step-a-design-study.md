@@ -155,3 +155,10 @@ before merge). Start here: [`docs/step-a/README.md`](../docs/step-a/README.md) �
   every other folder.
 - The first build task keeps trial 1.1 as a test, so an Electron update that changes the dropped-folder behaviour
   shows red.
+
+## Lead review (29 Nov 2026)
+
+**Approved and merged into `main`** by the lead. Trials, screens, profile and plan as asked; every guess is named.
+The five questions went to the owner; the brand needs to the Fresing lead (lead post, 29 Nov). A1–A5 become tasks
+0014–0018; their files are written when the owner has answered, and A1 starts after 0006 and 0012 are merged. The
+format wish (name `showDirectoryPicker({ id: 'toolbox' })` in section 9) is kept for format 0.3.

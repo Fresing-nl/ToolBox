@@ -185,3 +185,10 @@ electron-builder's PowerShell process match is `StartsWith($INSTDIR)` without a 
    running"; the Ft icon disappears by itself; the uninstaller's first and last pages show the Ft picture.
 6. Open File Explorer at `C:\Users\<your name>\Toolbox\tools`. *You should see:* no folder `nl.fresing.toolbox`; the
    `Toolbox` folder itself and any other tool's folder are still there.
+
+## Lead review (29 Nov 2026)
+
+**Approved** – merge as the report says (0005, 0006, then this). "Don't show again" stays (cheap; 0008 may show the
+guide again while the icon is under ^). The `RMDir /r` finding is in `CLAUDE.md` section 9. For step A (task 0013):
+the window's tools' storage will live outside the app's data folder, so `deleteAppDataOnUninstall` stays as it is;
+the uninstaller must keep deleting nothing beyond the router's tool folder and the app's data.
