@@ -207,12 +207,17 @@ $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
 $settings.startWithWindows = $false
 $settings | ConvertTo-Json | Set-Content $settingsFile -Encoding utf8
 Remove-ItemProperty -Path $runKey -Name $runName
-# … over the running app, which the installer closes without a question (task 0012).
+# … over the running app, which the installer closes without a question (task 0012) – here with PowerShell blocked
+# for the installer, so electron-builder's tasklist/taskkill way of finding the app is the one used.
 $proc, $state = StartApp @('--autostart')
-Check ($state -and $state.tray) 'the app runs before installing again'
+$state = WaitStatus { param($st) $st.folder -and $st.folder.state -eq 'ok' } 20
+Check ($state -and $state.tray -and (Test-Path (Join-Path $routerFolder 'alive.json'))) 'the app runs before installing again'
+$env:PSExecutionPolicyPreference = 'Restricted'
 $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+Remove-Item env:PSExecutionPolicyPreference
 Check ($p.ExitCode -eq 0) "installing again over the running app ends with 0 (got $($p.ExitCode))"
 Check ($proc.HasExited) 'the installer closed the running app'
+Check (-not (Test-Path (Join-Path $routerFolder 'alive.json'))) 'it quit as Quit does (alive.json gone), not stopped by force'
 Check ((MainProcesses).Count -eq 0) 'no process left of it'
 Check (Test-Path (Join-Path $routerFolder 'toolbox.json')) "an update keeps the router's tool folder"
 Check (-not (Test-Path $guideMarker)) 'an update leaves no pinning-guide marker'
@@ -247,6 +252,7 @@ foreach ($kind in @('Junction', 'SymbolicLink')) {
   } catch { Write-Host "      could not make a $kind ($_)" }
 }
 Check (Test-Path (Join-Path $routerFolder 'linked-Junction\keep.txt')) 'a junction inside the router folder, for the test'
+Check (Test-Path (Join-Path $routerFolder 'linked-SymbolicLink\keep.txt')) 'a folder link inside the router folder, for the test'
 $code = Uninstall
 Check ($code -eq 0) "the uninstaller ends with 0, the app running (got $code)"
 for ($i = 0; $i -lt 60 -and @(UninstallEntries 'HKCU').Count -gt 0; $i++) { Start-Sleep -Milliseconds 500 }
@@ -295,6 +301,22 @@ $code = Uninstall
 Check ($code -eq 0) "uninstalled again (got $code)"
 Check (Test-Path (Join-Path $elsewhere 'nl.fresing.toolbox\toolbox.json')) 'a linked tools folder is left alone'
 Check (-not (Test-Path $installDir)) 'the app folder is gone again'
+
+# 6. TOOLBOX_HOME (FORMAT.md 2) written with / and a trailing one, as Node reads it: that folder's router folder goes,
+# the one in the home folder is not touched.
+$p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+Check ($p.ExitCode -eq 0) "installed again for TOOLBOX_HOME (got $($p.ExitCode))"
+$home2 = Join-Path $env:RUNNER_TEMP 'toolbox-home-2\Toolbox'
+New-Item -ItemType Directory -Force (Join-Path $home2 'tools\nl.fresing.toolbox') | Out-Null
+Set-Content (Join-Path $home2 'toolbox-folder.json') '{"format": "toolbox-folder", "version": "0.2"}'
+Set-Content (Join-Path $home2 'tools\nl.fresing.toolbox\toolbox.json') '{"made up": "the router"}'
+$env:TOOLBOX_HOME = ($home2 -replace '\\', '/') + '/'
+$code = Uninstall
+Remove-Item env:TOOLBOX_HOME
+Check ($code -eq 0) "uninstalled with TOOLBOX_HOME=…/ (got $code)"
+Check (-not (Test-Path (Join-Path $home2 'tools\nl.fresing.toolbox'))) "the router's folder under TOOLBOX_HOME is gone"
+Check (Test-Path (Join-Path $home2 'toolbox-folder.json')) 'that Toolbox folder stays'
+Check (Test-Path (Join-Path $elsewhere 'nl.fresing.toolbox\toolbox.json')) 'the one in the home folder is not touched'
 
 Write-Host "The install test took $([math]::Round(((Get-Date) - $started).TotalSeconds)) s; $script:failed failed."
 exit $script:failed

@@ -143,6 +143,14 @@ test('installer: uninstalling removes only the router\'s own tool folder, never 
   const rmdirs = [...remove.matchAll(/RMDir[^\n]*/g)].map((m) => m[0].trim());
   assert.deepEqual(rmdirs, ['RMDir /r "$R6\\tools\\nl.fresing.toolbox"'], 'one RMDir: the router\'s folder');
   assert.equal(/\bDelete\b/.test(remove), false, 'no other deletion');
+  const walk = remove.indexOf('!insertmacro toolboxRemoveLinks');
+  assert.ok(walk > 0 && walk < remove.indexOf('RMDir /r'), 'the links in it are removed first (RMDir /r would go into them)');
+  assert.ok(/\$\{If\} \$R7 == "yes"\s*RMDir \/r/.test(remove), 'RMDir /r only when no link is left');
+  const links = macro('toolboxRemoveLinks');
+  assert.equal(/RMDir|\bDelete\b/.test(links), false, 'the walk removes links only through RemoveDirectoryW / DeleteFileW');
+  const pushes = [...links.matchAll(/Push "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(pushes, ['|toolbox-walk-end|', '${_ROOT}', '$R0\\$R2'], 'walks only the root and the folders it finds');
+  assert.ok(/\$\{ElseIf\} \$R5 <> 0\s*Push "\$R0\\\$R2"/.test(links), 'a folder is walked into only when it is not a reparse point');
   for (const p of ['"$R6"', '"$R6\\tools"', '"$R6\\tools\\nl.fresing.toolbox"']) {
     assert.ok(remove.includes('toolboxPlainFolder ' + p), p + ' is looked at (a plain folder, not a link)');
   }

@@ -67,6 +67,7 @@
             Goto toolbox_kill
           ${EndIf}
           MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(appCannotBeClosed)" /SD IDCANCEL IDRETRY toolbox_kill
+          SetErrorLevel 2                ; not a success: the app is still running
           Quit
         ${EndIf}
     ${EndIf}
@@ -89,15 +90,40 @@
 ; The router's own tool folder goes with it (FORMAT.md 2: a tool removed from the PC takes its tool folder with it):
 ; <Toolbox>\tools\nl.fresing.toolbox, and nothing else – never the Toolbox folder, tools\ or another tool's folder.
 ; <Toolbox> is where the app finds it (app/toolbox.js folderPath): TOOLBOX_HOME when set (a full path only), else
-; Toolbox in the user's home folder. Nothing is removed unless <Toolbox> holds toolbox-folder.json and the Toolbox
+; Toolbox in the user's home folder (a relative TOOLBOX_HOME is not followed). Nothing is removed unless <Toolbox> holds toolbox-folder.json and the Toolbox
 ; folder, tools\ and the router's folder are each a plain folder: a link or junction anywhere on that way is left
-; alone, as the app leaves it alone (app/folder.js). Inside the router's folder RMDir /r removes a link itself and
-; never what it points to (tested in tests/windows/install-test.ps1).
+; alone, as the app leaves it alone (app/folder.js). NSIS's RMDir /r goes INTO a junction or folder link and deletes
+; what it points to (seen on GitHub's Windows machine, task 0012), so the router's folder is first walked without
+; ever going into a link, and each link found is removed itself (RemoveDirectory / DeleteFile remove the link, not
+; its target). Only when no link is left does RMDir /r remove the rest.
 !macro toolboxRemoveRouterFolder
   ReadEnvStr $R6 TOOLBOX_HOME
   ${If} $R6 == ""
     StrCpy $R6 "$PROFILE\Toolbox"
   ${Else}
+    ; As Node's path.resolve reads it: / is \ too, and a trailing \ is dropped (but not that of "X:\").
+    StrCpy $R7 ""
+    StrCpy $R8 0
+    ${Do}
+      StrCpy $R9 $R6 1 $R8
+      ${If} $R9 == ""
+        ${ExitDo}
+      ${ElseIf} $R9 == "/"
+        StrCpy $R9 "\"
+      ${EndIf}
+      StrCpy $R7 "$R7$R9"
+      IntOp $R8 $R8 + 1
+    ${Loop}
+    StrCpy $R6 $R7
+    ${Do}
+      StrLen $R8 $R6
+      StrCpy $R9 $R6 1 -1
+      ${If} $R9 != "\"
+      ${OrIf} $R8 <= 3
+        ${ExitDo}
+      ${EndIf}
+      StrCpy $R6 $R6 -1
+    ${Loop}
     StrCpy $R7 $R6 2 1                ; "X:\…" or "\\server\…"; anything else is not a full path
     StrCpy $R8 $R6 2
     ${IfNot} $R7 == ":\"
@@ -116,9 +142,61 @@
     ${If} $R7 == "yes"
     ${AndIf} ${FileExists} "$R6\toolbox-folder.json"
       DetailPrint "Removing $R6\tools\nl.fresing.toolbox"
-      RMDir /r "$R6\tools\nl.fresing.toolbox"
+      !insertmacro toolboxRemoveLinks "$R6\tools\nl.fresing.toolbox" $R7
+      ${If} $R7 == "yes"
+        RMDir /r "$R6\tools\nl.fresing.toolbox"
+      ${Else}
+        DetailPrint "A link in it could not be removed: the folder is left as it is"
+      ${EndIf}
     ${EndIf}
   ${EndIf}
+!macroend
+
+; Walks _ROOT (a plain folder) and every plain folder in it, never into a link, junction or other reparse point,
+; and removes each such link itself. _OUT = "yes" when none is left, "no" when one could not be removed.
+; The folders still to walk wait on NSIS's stack above a marker, so nothing else on the stack is touched.
+!macro toolboxRemoveLinks _ROOT _OUT
+  StrCpy ${_OUT} "yes"
+  Push "|toolbox-walk-end|"
+  Push "${_ROOT}"
+  ${Do}
+    Pop $R0
+    ${If} $R0 == "|toolbox-walk-end|"
+      ${ExitDo}
+    ${EndIf}
+    ClearErrors
+    FindFirst $R1 $R2 "$R0\*"
+    ${DoUntil} ${Errors}
+    ${OrIf} $R2 == ""
+      ${If} $R2 != "."
+      ${AndIf} $R2 != ".."
+        System::Call 'kernel32::GetFileAttributesW(w "$R0\$R2") i .s'
+        Pop $R3
+        ${If} $R3 <> -1
+          IntOp $R4 $R3 & 0x400        ; a reparse point: a junction, a link, a mounted folder
+          IntOp $R5 $R3 & 0x10         ; a folder
+          ${If} $R4 <> 0
+            ${If} $R5 <> 0
+              System::Call 'kernel32::RemoveDirectoryW(w "$R0\$R2") i .s'
+            ${Else}
+              System::Call 'kernel32::DeleteFileW(w "$R0\$R2") i .s'
+            ${EndIf}
+            Pop $R4
+            System::Call 'kernel32::GetFileAttributesW(w "$R0\$R2") i .s'
+            Pop $R3
+            ${If} $R3 <> -1
+              StrCpy ${_OUT} "no"
+            ${EndIf}
+          ${ElseIf} $R5 <> 0
+            Push "$R0\$R2"
+          ${EndIf}
+        ${EndIf}
+      ${EndIf}
+      ClearErrors
+      FindNext $R1 $R2
+    ${Loop}
+    FindClose $R1
+  ${Loop}
 !macroend
 
 ; _OUT = "yes" when _PATH is a folder that is not a link, junction or other reparse point; "no" otherwise (also when
