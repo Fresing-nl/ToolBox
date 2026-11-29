@@ -153,6 +153,7 @@ function createDropWindow() {
   });
   win.setMenu(null);
   win.setSize(DROP_SIZE.width, DROP_SIZE.height);   // task 0006: room for the popup; fits 150 % on a 1024 × 768 screen
+  fitOnScreen(win);
   // Closing the drop window only hides it; Quit in the tray menu ends the app.
   win.on('close', (event) => {
     if (!state.quitting) {
@@ -173,6 +174,7 @@ function createDropWindow() {
 function showDropWindow() {
   folderChanged();
   const win = state.dropWindow && !state.dropWindow.isDestroyed() ? state.dropWindow : createDropWindow();
+  fitOnScreen(win);
   if (win.webContents.isLoading()) {
     win.once('ready-to-show', () => {
       win.show();
@@ -277,6 +279,23 @@ async function decide(seen, first) {
 }
 
 // ---------------------------------------------------------------- routes and handing over (task 0006)
+/** The drop window inside the free part of its screen (without the taskbar): moved in, and on a small screen at a
+    large scale (1024 × 768 at 150 % leaves 480 points) made lower; the popup's list then shows fewer rows. */
+function fitOnScreen(win) {
+  try {
+    const { screen } = require('electron');
+    const b = win.getBounds();
+    const a = screen.getDisplayMatching(b).workArea;
+    const height = Math.min(DROP_SIZE.height, a.height);
+    const width = Math.min(DROP_SIZE.width, a.width);
+    const x = Math.max(a.x, Math.min(b.x, a.x + a.width - width));
+    const y = Math.max(a.y, Math.min(b.y, a.y + a.height - height));
+    if (x !== b.x || y !== b.y || width !== b.width || height !== b.height) win.setBounds({ x, y, width, height });
+  } catch {
+    // the window keeps its place
+  }
+}
+
 function saveSettings() {
   try {
     settingsStore.save(app.getPath('userData'), state.settings);
