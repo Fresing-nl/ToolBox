@@ -1,6 +1,6 @@
 # 0011 – Format 0.2: the rule problems the review found
 
-**Who:** worker · **Status:** round 2 done 21 Nov 2026 (section "Round 2" at the end) – waiting for the lead's review, then both neighbour leads · **Lane:** Format
+**Who:** worker · **Status:** round 3 done 29 Nov 2026 (section "Round 3 report" at the end) – waiting for the lead's review, then both neighbour leads · **Lane:** Format
 **Repository it changes:** `smholte/toolbox-format` · **Branch:** `task/0011-format-0.2`
 **Started by:** lead, 19 Nov 2026 · **Model:** Opus · effort High · **Merge:** lead review before merge, then both neighbour leads review (CLAUDE.md section 6)
 
@@ -300,3 +300,75 @@ raised from Medium on 29 Nov). Then stop again for the lead; add a short "Round 
    refused or not, and `writeStatus()` behaves as the rule says either way. The report says which happened.
 
 The changelog's "What changed for tool authors" gets short new points (1, 3 and 5 concern every tool).
+
+---
+
+## Round 3 report (29 Nov 2026)
+
+**Chat:** worker chat in Claude Code on the web, Opus. Branch `task/0011-format-0.2` of `smholte/toolbox-format`, four
+more commits (`f79d35b`, `f1384c9`, `ddfa821`, `2d75031`), **pushed, not merged**.
+
+**What changed – the seven points:**
+
+1. **Empty `job.json` = "not there yet"** in `take()` of both languages (before the `cancel.json` look); one that
+   stays empty is never taken and is cleaned up by its newest file after 30 days. FORMAT.md 6.2 now says a browser
+   makes the file empty first (confirmed in Chrome: 0 bytes until the writer closes); 6.3 step 1 says "or an empty
+   one". An empty `status.json` counts as taken (its sender reads "not there yet"), an empty `cancel.json` counts as
+   there – both tested in both languages. The checker gives a warning, not an error, for an empty one of the three.
+   No `move()` for web senders.
+2. **A read error is never a verdict**: the zip steps (both languages) pass a read error on instead of "not a zip";
+   `open()` says `not-complete` for a marker it cannot read now. Found on the way: JavaScript's `readDoc` turned a
+   read error into "broken JSON", so a held `job.json` became `bad-job` – fixed; a read error inside Chrome's
+   inflater comes out as a plain `TypeError`, so the bytes are now read first; Python's `seek()` far past the end is
+   an `OSError` on Linux, so every place a zip names is checked before seeking.
+3. **The marker:** `ensure_folder()` rewrites only an older one, leaves a newer one (returns `"newer"`; the stand-in
+   stops with a message), never writes over one it cannot read now. FORMAT.md section 2, a test, a changelog line.
+   JavaScript makes no marker (only the trial page, on an empty folder), so nothing to change there.
+4. **Texts:** 7.4 "delete `job.json` first" – and the reference code in both languages now does so (two lines each,
+   tested; when `job.json` cannot be deleted now, nothing else goes). `CLAUDE.md` "Things learned": Node is not
+   refused on NTFS, Python and .NET writers are; plus this round's lessons.
+5. **A left job only one copy can do:** FORMAT.md 6.3 says a copy takes up only the left jobs it can do, and leaves
+   the rest alone without writing, however old. `take_up(…, mine=…)` / `takeUp(id, state, extra, at, mine)`: `mine`
+   gets the job's `job.json`. The checker calls a `waiting` status of 3 days no fault (test).
+6. **The `false` sentence** is in the changelog under points 8 and 11, as worded by the lead.
+7. **Chrome writing `status.json` while a Python program holds it – answered on GitHub's Windows machine.** New
+   `tests/test_real_folder.py`: Chrome with a window gets a **real folder on disk** (dropped on the page through the
+   DevTools protocol; the profile holds "Allow on every visit" for it, so no click) – the browser's private file
+   system could not show it, because it writes a new backing file each time instead of replacing. Result,
+   `windows-latest`, Chrome, Python 3.11 and 3.13 alike: **Chrome's write was refused (`InvalidStateError`)** while
+   Python held the file; `writeStatus('working')` returned false with the old status whole; `writeStatus('done')`
+   threw after its patience and was written at the next look. So the rule holds in a browser on Windows. On Linux
+   the write is not refused (as expected). The Linux job now runs the tests under `xvfb-run`.
+
+**Independent review** (a separate agent that did not write the code), twice: the first look found five more places
+of the same kind, all fixed with a test in both languages that failed before – a `status.json` that could not be
+read for a moment let a **final status be written over**; JavaScript's `takeUp` did not read the status again after
+`mine`; a held manifest made a tool's own types vanish (`wrong-type`) and made `send_reply()` / `sendReply()` end the
+job `done` without its result (now they throw with nothing written; the stand-in and the trial page send again at
+their next look); `open()` called a lost permission "try again". Also a zip entry naming far more packed bytes than
+its size is no longer read into memory (5.2 step 7). The second look confirmed these and found three small points,
+also fixed: a `status.json` that is a folder (JavaScript threw for `working`), a JavaScript test for the zip bound,
+and the stand-in now waits for a marker it cannot read at start.
+
+**Tested** (where):
+
+- Cloud Linux container, Python 3.13, Chromium 158 (Playwright 1.63), with a virtual screen: **389 passed**. Each new
+  rule's test was run against the old code and failed there.
+- **GitHub:** run 46315696087 (`ddfa821`) all green – Linux, Windows 3.11, Windows 3.13, and the real-folder test ran
+  on Windows (not skipped). **Run 46316508412 (`2d75031`, the last commit): all green – Linux 389 passed, Windows
+  Python 3.11 389 passed, Windows Python 3.13 389 passed**, the real-folder test run on both Windows jobs with the
+  same answer (refused, `InvalidStateError`).
+- One earlier Linux run (`f79d35b`) failed once in the trial-page test (the cancel step timed out after 15 s); it
+  passed 12 of 12 times here and in every run since. Probably timing on GitHub's machine; noted, not changed.
+
+**Open points:**
+
+1. Lead review of round 3, then the neighbour leads (CHANGELOG "What changed for tool authors": new points 12–16;
+   point 13 now also says `send()` and `send_reply()` throw "try again" when a manifest is held).
+2. **For the router (0005):** besides the marker rule, `send()` / `sendReply()` may now throw `not-complete` when a
+   manifest is held for a moment – the router should try again rather than report "cannot be sent".
+3. Accepted, not changed: a retried `sendReply()` after a write that failed half-way can leave a reply folder
+   without `job.json` (cleaned up after 30 days; Python always did this); a newer marker that 0.2 cannot parse at all
+   (a byte-order mark, a version like `1.0.0`) is taken as broken and rewritten – only matters if a later version
+   allows that; a `status.json` a web tool's crash left empty keeps its job "taken" until the 30-day clean-up.
+4. The earlier open points 2 and 3 (round 1) stay as written.
