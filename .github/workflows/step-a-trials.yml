@@ -1,0 +1,47 @@
+# Task 0013 only (removed again before the merge): the step A trials on GitHub's Windows and Linux machines.
+name: step-a-trials
+on:
+  push:
+    branches: [task/0013-step-a-design-study]
+    paths: ['docs/step-a/trials/**', '.github/workflows/step-a-trials.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trials:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Linux needs a browser and a virtual screen
+        if: runner.os == 'Linux'
+        run: |
+          npx playwright install chromium
+          echo "TRIAL_CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")" >> $GITHUB_ENV
+          echo "XRUN=xvfb-run -a" >> $GITHUB_ENV
+      - name: 1.1 and 1.2 – the Toolbox folder in a web tool, storage per tool (the runner's real home folder)
+        shell: bash
+        run: $XRUN node docs/step-a/trials/1-folder/run.js
+      - name: 1.3 – House Planner by its real web address
+        shell: bash
+        run: $XRUN node docs/step-a/trials/3-address/run.js https://smholte.github.io/house-planner/
+      - name: 1.4 – a file dropped anywhere on the window
+        shell: bash
+        run: $XRUN node docs/step-a/trials/4-drop/run.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trial-results-${{ matrix.os }}
+          path: docs/step-a/trials/**/result-*.txt

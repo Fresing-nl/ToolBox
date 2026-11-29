@@ -1,0 +1,16 @@
+// Runs trial 1.3. Arguments: <site folder | https address> <one-file copy>. Writes result-<platform>.txt.
+const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const E = path.join(__dirname, '..', '..', '..', '..', 'node_modules', 'electron'), electron = require(E);
+const [site, single = '-'] = process.argv.slice(2).map(a => /^https:/.test(a) || a === '-' ? a : path.resolve(a));
+const data = fs.mkdtempSync(path.join(os.tmpdir(), 'step-a-trial3-'));
+const lines = [`Trial 1.3 · ${new Date().toISOString()} · ${process.platform} ${os.release()} · Electron ${require(path.join(E, 'package.json')).version}`,
+  `Site: ${/^https:/.test(site) ? site : 'a copy of House Planner\'s web build served on this machine'}`];
+for (const step of ['online', 'restart-offline', 'update', ...(single === '-' ? [] : ['file'])]) {
+  try {
+    const o = execFileSync(electron, ['--no-sandbox', path.join(__dirname, 'host.js'), step, data, site, single], { encoding: 'utf8', timeout: 120000 });
+    for (const l of o.split(/\r?\n/)) if (l.startsWith('RESULT ')) lines.push(single === '-' ? l.slice(7) : l.slice(7).split('file://' + path.dirname(single).replace(/\\/g, '/')).join('file://<copy>'));
+  } catch (e) { lines.push(JSON.stringify({ step, error: String(e.message).split('\n')[0] })); }
+}
+const text = lines.join('\n') + '\n';
+console.log(text);
+fs.writeFileSync(path.join(__dirname, `result-${process.platform}${/^https:/.test(site) ? '-real-address' : ''}.txt`), text);
