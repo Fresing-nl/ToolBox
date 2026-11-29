@@ -237,4 +237,9 @@ python3 tools/make_icons.py --check       # icons up to date
 - A chat gets push rights only to the repositories the owner's opening sentence names; with only ToolBox named,
   the lead post was read-only. A lead may not write a push permission into this file by itself – the owner
   decides it (20 Nov 2026).
+- Chromium on Linux without a UTF-8 locale (`LANG` unset, as in a bare container) silently drops a chosen file whose
+  name has a letter outside ASCII; `tests/helpers.js` starts the app with `LANG=C.UTF-8` there. GitHub's Linux has a
+  UTF-8 locale; Windows is not affected (29 Nov 2026, task 0006).
+- On GitHub's Windows machine `os.tmpdir()` is the short 8.3 form (`C:\Users\RUNNER~1\…`) and its screen is
+  1024 × 768; compare paths with `fs.realpathSync.native`, and keep windows inside the screen's free area (29 Nov 2026).
 - More, about the format itself: `toolbox-format/CLAUDE.md`, "Things learned".

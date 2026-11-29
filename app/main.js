@@ -288,8 +288,9 @@ function fitOnScreen(win) {
     const a = screen.getDisplayMatching(b).workArea;
     const height = Math.min(DROP_SIZE.height, a.height);
     const width = Math.min(DROP_SIZE.width, a.width);
-    const x = Math.max(a.x, Math.min(b.x, a.x + a.width - width));
-    const y = Math.max(a.y, Math.min(b.y, a.y + a.height - height));
+    // placed by the size Windows reports: at 125 % it rounds 460 points up to 461
+    const x = Math.max(a.x, Math.min(b.x, a.x + a.width - Math.min(Math.max(width, b.width), a.width)));
+    const y = Math.max(a.y, Math.min(b.y, a.y + a.height - Math.min(Math.max(height, b.height), a.height)));
     if (x !== b.x || y !== b.y || width !== b.width || height !== b.height) win.setBounds({ x, y, width, height });
   } catch {
     // the window keeps its place
