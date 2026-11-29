@@ -58,7 +58,7 @@ app.whenReady().then(async () => {
     let r = await open(URL_); await w.webContents.executeJavaScript('navigator.serviceWorker.getRegistration().then(g => g && g.update())'); await wait(4000);
     out({ what: 'site has a new version', ...r, ...(await look(w)) });
   } else if (step === 'file') {
-    const r = await open('file://' + path.resolve(single).replace(/\\/g, '/'));
+    const r = await open(require('url').pathToFileURL(path.resolve(single)).href);
     out({ what: 'one-file copy from disk, no site', ...r, ...(await look(w)) });
   }
   app.exit(0);

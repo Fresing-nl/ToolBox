@@ -13,7 +13,7 @@
   .box { padding: 14px 16px; }
   .kv { display: grid; grid-template-columns: 96px 1fr; gap: 9px 10px; font-size: 13px; margin-top: 10px; align-items: center; }
   .kv > span:nth-child(odd) { color: var(--slate); }
-  .logo { background: var(--deep); border-radius: 4px; padding: 10px 12px; display: inline-flex; align-items: center; gap: 12px; }
+  .logo { justify-self: start; background: var(--deep); border-radius: 4px; padding: 10px 12px; display: inline-flex; align-items: center; gap: 12px; }
   .logo img { height: 22px; display: block; }
   .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
   .sw div { font-size: 11.5px; }
@@ -25,7 +25,7 @@
   td code { font: 500 11.5px var(--mono); color: var(--slate); overflow-wrap: anywhere; }
   .n { font: 500 11px var(--mono); color: var(--slate); width: 22px; }
   .lock { font: 500 10.5px var(--mono); color: var(--slate); letter-spacing: .06em; text-transform: uppercase; display: inline-flex; gap: 5px; align-items: center; }
-  @media (max-width: 1100px) { .set { grid-template-columns: 170px 1fr; } .two { grid-template-columns: 1fr; } .colours-box { display: none; } .body { padding: 16px 18px 32px; } td code { font-size: 10.5px; } }
+  @media (max-width: 1100px) { .set { grid-template-columns: 170px 1fr; } .two { grid-template-columns: 1fr; } .colours-box { display: none; } .body { padding: 16px 18px 32px; } td code { font-size: 10.5px; } .kv { gap: 5px 10px; margin-top: 6px; } td { padding: 6px; } .body { gap: 10px; } }
 </style>
 <body data-tab="settings" data-tabs="house render">
 <main class="page">

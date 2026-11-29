@@ -1,6 +1,6 @@
 # 0013 – Step A, the window: design study (findings, screens, plan – no app code)
 
-**Who:** worker · **Status:** running · **Lane:** Window
+**Who:** worker · **Status:** branch pushed, waiting for the lead's review · **Lane:** Window
 **Repository it changes:** `smholte/ToolBox` (only `docs/step-a/` and this task file; read-only: `smholte/Fresing`,
 `smholte/toolbox-format`, `smholte/house-planner`) · **Branch:** `task/0013-step-a-design-study`
 **Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · High · **Merge:** lead review before merge
@@ -73,12 +73,12 @@ guesses.
 
 ## Done when
 
-- [ ] Trials 1.1–1.4 run, each with its result, where it ran, and what is still a guess
-- [ ] The screens as HTML and PNG in `docs/step-a/screens/`, a `README.md` there listing them in order
-- [ ] The profile schema and Fresing's profile in `docs/step-a/`
-- [ ] `docs/step-a/plan.md` with 3–6 build tasks and at most five questions for the owner
-- [ ] Brand needs listed for the Fresing lead (in the report)
-- [ ] Report below filled in; branch pushed (lead review before merge)
+- [x] Trials 1.1–1.4 run, each with its result, where it ran, and what is still a guess
+- [x] The screens as HTML and PNG in `docs/step-a/screens/`, a `README.md` there listing them in order
+- [x] The profile schema and Fresing's profile in `docs/step-a/`
+- [x] `docs/step-a/plan.md` with 3–6 build tasks and at most five questions for the owner
+- [x] Brand needs listed for the Fresing lead (in the report)
+- [x] Report below filled in; branch pushed (lead review before merge)
 
 ## Not in this task
 
@@ -90,10 +90,68 @@ guesses.
 
 ## Report (filled in by the chat that did the task)
 
-**Chat / date:**
+**Chat / date:** worker, Claude Code on the web, 29 Nov 2026. Branch `task/0013-step-a-design-study` (lead review
+before merge). Start here: [`docs/step-a/README.md`](../docs/step-a/README.md) – all seven screens on one page.
 
-**What changed:**
+**What changed** (only `docs/step-a/` and this file; nothing in `app/`, `installer/`, `tests/`):
+
+- **Trials** `docs/step-a/trials/` – four small Electron programs with their results ([README](../docs/step-a/trials/README.md)):
+  - **1.1 Toolbox folder without a picker: yes.** The tab's preload answers `showDirectoryPicker({ id: 'toolbox' })`
+    (the format's `pick()` and House Planner ask exactly this); the window drops the real folder into the page
+    through Electron's own DevTools link; the page gets an ordinary `Toolbox` folder handle, no path. Permission
+    only for the profile's tools and only inside the Toolbox folder; after a restart `granted` without a click. Other
+    picker calls and other pages get the real picker.
+  - **1.2 Own storage per tool: yes in the window, not shared with Edge.** A house saved in the window is not in the
+    same address opened in Edge (and the other way round). **Found:** `package.json` has
+    `deleteAppDataOnUninstall: true` – the window's tools' storage must therefore live in a folder of its own
+    (`session.fromPath`); the trial deleted the app's data folder between two starts and the house survived.
+  - **1.3 Real address, not a copy.** House Planner's own service worker keeps it working with the site gone, also
+    after a restart, and shows its own update bar for a new version. A one-file copy never updates and has other
+    storage (`file://`); copies only for documents (Fresing Render's exported 3D pages).
+  - **1.4 Drop anywhere: yes.** The bar, the strip "Open with…" shown while dragging over a tool, and a tool that
+    ignores files all hand the file's path to the router; a tool that takes files gets them as in a browser. The
+    window can also drop a file into a tool for the user (a website route in a tab gets its file without dragging).
+- **Screens** `docs/step-a/screens/` – seven HTML pages with PNGs at 1280 × 800 and 1024 × 700 (home, House Planner
+  in a tab with the jobs at a glance, tabs and why, the job list, Fresing Render as a program, Settings → Profile, a
+  drop with the popup); each says what is a guess. House Planner is its real public build with the made-up example
+  house. Chose **tabs** over side by side (reason on screen 3).
+- **Profile** `docs/step-a/profile/` – `profile.schema.json`, Fresing's `fresing/profile.json` with its files, and
+  `check.py` (the example valid; 11 broken copies refused).
+- **Plan** `docs/step-a/plan.md` – what the first window does and leaves out, how it is built (from the trials), five
+  build tasks A1–A5 (A1 needs none of 0007–0009, but starts after 0006 and 0012 are merged: same `main.js` and
+  `package.json`), notes for the lead, **five questions for the owner**.
 
 **Tested and measured** (name the machine, the browser, the version):
 
+- Electron 45.2.3 throughout. **Web machine:** Claude Code on the web, Linux 6.18, Xvfb, Chromium 1243 (Playwright)
+  for the browser comparison; House Planner built locally from `smholte/house-planner` `5907d83` (github.io is not
+  reachable from it). **GitHub Windows:** `windows-2025`, Windows 10.0.26100, the runner's real home folder, Edge;
+  House Planner at its real address and from a local build. **GitHub Linux:** `ubuntu-24.04`, real address. All
+  checks of 1.1–1.4 passed on all three (tables in the trials README; runs 46316012985 and 46316295265 of the
+  workflow `step-a-trials`, which lived on the branch only and is removed again).
+- Page loads of House Planner (loadURL only): first visit 0.25–1.1 s, a restart without the site 0.16–0.27 s.
+- Not tested, said as guesses in the plan: a real drag from Windows Explorer; the real Windows folder picker (cannot be
+  driven); memory of several open tabs; bringing Fresing Render's own window to the front.
+- After the last Windows run one line of trial 1.3 changed (how the one-file copy's address is written, for Windows);
+  that was run again on the web machine only.
+
 **Open points / follow-up tasks:**
+
+- **Brand needs, for the Fresing lead** (this chat could not read `smholte/Fresing`: attaching it was refused in this
+  session; the look comes from Fresing Render's public landing page, palette A, as task 0004 did):
+  1. App marks for **Fresing Viewer** and the **bolted-joint calculator** (the F + initial rule) – the screens use grey
+     placeholders "Fv" and "Bj".
+  2. **House Planner's icon** is outside the F-mark family: keep it, or does it get a Fresing mark?
+  3. **State colours** for an app: failed and waiting are not in palette A (stand-ins `#B3261E` red, `#A86B00`
+     amber).
+  4. Are the landing page's elements right for an **app window** too: the cut-corner main button, the mono labels,
+     IBM Plex shipped inside the app (SIL OFL)?
+  5. A rule for the **logo on the dark bar** (smallest height, clear space); the screens show it only in Settings.
+- **For the lead / task 0012:** the window's tools' storage must not be where the uninstaller deletes
+  (`deleteAppDataOnUninstall`); A1 keeps it outside the app's data folder.
+- **Format:** no change needed. Wish for a later `FORMAT.md` section 9: name `showDirectoryPicker({ id: 'toolbox' })`
+  as the way a web tool asks, since the window recognises that id.
+- A2 must allow a folder the user picks himself in the real picker (House Planner's backup folder); the trial refused
+  every other folder.
+- The first build task keeps trial 1.1 as a test, so an Electron update that changes the dropped-folder behaviour
+  shows red.
