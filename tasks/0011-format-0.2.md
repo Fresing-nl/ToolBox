@@ -295,4 +295,8 @@ raised from Medium on 29 Nov). Then stop again for the lead; add a short "Round 
    written now* – refused, or final already. It does not mean the job has ended; read the status if you need to
    know."
 
+7. **Close round 2's open point 2** (added 29 Nov): on `windows-latest`, a test where a **Python process holds
+   `status.json` open** (as a slow reader does) while the **web code in Chrome** writes it – the browser's write is
+   refused or not, and `writeStatus()` behaves as the rule says either way. The report says which happened.
+
 The changelog's "What changed for tool authors" gets short new points (1, 3 and 5 concern every tool).

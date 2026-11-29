@@ -98,7 +98,10 @@ is continued while this task still runs, that waits until this task has pushed (
 ## Not in this task
 
 - Following jobs, starting a closed tool, the job list, notifications, results that come back to the router (0007).
-- Explorer's "Open with Toolbox" / "Send to", start with Windows changes, updates, the tray-icon guide (0008).
+- Explorer's "Open with Toolbox" / "Send to", start with Windows changes, updates (0008).
+- The installer, the uninstaller and the pinning guide: **task 0012 runs beside this one** (owner's OK, 29 Nov 2026),
+  on its own branch from `task/0005-router-folder`. Where you both touch `app/main.js` (tray menu) or
+  `app/lang/en.json`, add, do not rearrange, so the later merge is small.
 - Any change to `smholte/toolbox-format` or to `app/vendor/toolbox-format/` (the copy is renewed in 0005).
 - Neighbours' repositories.
 
