@@ -15,6 +15,8 @@ folder and file formats:
 - **Step B – a background router.** A small tray app: drop a file and pick a tool, routes, "Open with", starting
   tools. This repository.
 - **Step A – the full window.** Web tools shown inside, a company's logo, colours and tool set. This repository.
+  For **Fresing internally first**, built so it can grow later into a window for Fresing's customers: the look and
+  the tool set come from one profile file (owner, 29 Nov 2026).
 
 The whole idea in one document: https://claude.ai/artifact/TR3VKEJmoCmfdZJKcvBWbe (the design draft; where it and
 `toolbox-format/FORMAT.md` differ, `FORMAT.md` wins).
@@ -96,7 +98,9 @@ repository a task changes.
 | `smholte/ToolBox` – **home** | the rules, `TASKS.md`, `tasks/`; later the router (step B) and the window (step A) | Router · Window |
 | `smholte/toolbox-format` | the format, its checker, reference code, the trial page | Format |
 
-**One running task per lane.** Two chats never work in the same lane at the same time.
+**One running task per lane.** Two chats never work in the same lane at the same time – unless the owner allows
+more for a day (he did on 29 Nov 2026: 0006 and 0012 side by side in the Router lane, on separate branches touching
+different files). The lead says in `TASKS.md` which tasks share a lane and in what order they merge.
 
 `smholte/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
 learned"). A worker in that repository reads both.

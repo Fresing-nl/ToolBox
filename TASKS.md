@@ -28,9 +28,16 @@ branch from `task/0005-router-folder`, touching different files. Otherwise one r
 
 ## Lane: Window (`smholte/ToolBox`)
 
-Nothing yet; after the router.
+Step A is for **Fresing internally first, built so it can grow later** into a window for Fresing's customers (owner,
+29 Nov 2026).
+
+| No. | Title | Status | Who · model · effort | Branch |
+| --- | --- | --- | --- | --- |
+| 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **open – can start** (29 Nov 2026); docs only, lead review before merge | worker · Opus · High | `task/0013-step-a-design-study` |
 
 ## Waiting for the owner
+
+- Start the workers for 0012 and 0013 (sentences in the lead chat of 29 Nov).
 
 - Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (after 0006 has pushed, if it still runs); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report).
 
