@@ -1,0 +1,57 @@
+{
+  "format": "fresing-toolbox-profile",
+  "version": 1,
+  "id": "nl.fresing",
+  "name": "Fresing",
+  "window_title": "Fresing ToolBox",
+  "look": {
+    "mark": "ft-app-icon.svg",
+    "logo": "fresing-logo_compact_reversed.svg",
+    "colours": {
+      "bar": "#1A2027",
+      "ground": "#F1F3F5",
+      "surface": "#FFFFFF",
+      "text": "#252E36",
+      "muted": "#5B6670",
+      "line": "#D3D9DE",
+      "accent": "#479B29",
+      "accent_dark": "#2F6A1B"
+    },
+    "fonts": { "text": "IBM Plex Sans", "labels": "IBM Plex Mono" }
+  },
+  "tools": [
+    {
+      "id": "nl.fresing.house-planner",
+      "name": "House Planner",
+      "line": "Plan a house, see it in 3D",
+      "kind": "web",
+      "icon": "house-planner.png",
+      "url": "https://smholte.github.io/house-planner/",
+      "toolbox_folder": true
+    },
+    {
+      "id": "nl.fresing.render",
+      "name": "Fresing Render",
+      "line": "Pictures and videos from STEP models",
+      "kind": "program",
+      "icon": "fresing-render.svg",
+      "download": "https://smholte.github.io/CAD-render-animation/"
+    },
+    {
+      "id": "nl.fresing.viewer",
+      "name": "Fresing Viewer",
+      "line": "Look at a STEP model, measure it, send it to Fresing Render",
+      "kind": "web",
+      "toolbox_folder": true,
+      "state": "coming"
+    },
+    {
+      "id": "nl.fresing.bolted-joint",
+      "name": "Bolted-joint calculator",
+      "line": "Preload and safety of a bolted joint",
+      "kind": "web",
+      "state": "coming"
+    }
+  ],
+  "own_routes": true
+}

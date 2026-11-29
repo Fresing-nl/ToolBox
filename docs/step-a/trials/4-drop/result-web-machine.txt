@@ -1,0 +1,6 @@
+Trial 1.4 · 2026-11-29T21:59:05.830Z · linux 6.18.44-fc-v880 · Electron 45.2.3
+{"platform":"linux","what":"dropped on the tool bar","router":[{"where":"tool bar","paths":["<temp>/Made-up part & spaces é.step"]}]}
+{"platform":"linux","what":"dropped on a tool that takes drops, mid-page","router":[],"page":{"name":"Made-up part & spaces é.step","size":98,"head":"ISO-10303-21;"},"stripLeft":false}
+{"platform":"linux","what":"dropped on the strip \"Open with…\" of that tool","router":[{"where":"tool strip","paths":["<temp>/Made-up part & spaces é.step"]}],"page":null}
+{"platform":"linux","what":"handed to the tool shown, by the window (a drop made for the user)","router":[],"page":{"name":"Made-up part & spaces é.step","size":98,"head":"ISO-10303-21;"}}
+{"platform":"linux","what":"dropped on a tool that does nothing with drops","router":[{"where":"tool page that ignored it","paths":["<temp>/Made-up part & spaces é.step"]}],"navigationsTried":[],"toolStillShown":"http://127.0.0.1:47631/no-drops"}

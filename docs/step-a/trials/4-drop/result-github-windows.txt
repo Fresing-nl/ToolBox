@@ -1,0 +1,6 @@
+Trial 1.4 · 2026-11-29T22:12:22.072Z · win32 10.0.26100 · Electron 45.2.3 (GitHub Actions run 46316295265, copied from its log)
+{"platform":"win32","what":"dropped on the tool bar","router":[{"where":"tool bar","paths":["<temp>/Made-up part & spaces é.step"]}]}
+{"platform":"win32","what":"dropped on a tool that takes drops, mid-page","router":[],"page":{"name":"Made-up part & spaces é.step","size":98,"head":"ISO-10303-21;"},"stripLeft":false}
+{"platform":"win32","what":"dropped on the strip \"Open with…\" of that tool","router":[{"where":"tool strip","paths":["<temp>/Made-up part & spaces é.step"]}],"page":null}
+{"platform":"win32","what":"handed to the tool shown, by the window (a drop made for the user)","router":[],"page":{"name":"Made-up part & spaces é.step","size":98,"head":"ISO-10303-21;"}}
+{"platform":"win32","what":"dropped on a tool that does nothing with drops","router":[{"where":"tool page that ignored it","paths":["<temp>/Made-up part & spaces é.step"]}],"navigationsTried":[],"toolStillShown":"http://127.0.0.1:47631/no-drops"}
