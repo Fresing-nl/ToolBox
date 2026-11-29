@@ -372,3 +372,20 @@ and the stand-in now waits for a marker it cannot read at start.
    (a byte-order mark, a version like `1.0.0`) is taken as broken and rewritten – only matters if a later version
    allows that; a `status.json` a web tool's crash left empty keeps its job "taken" until the 30-day clean-up.
 4. The earlier open points 2 and 3 (round 1) stay as written.
+
+## Lead review of round 3 (29 Nov 2026)
+
+**Approved.** All seven points done as asked, each with a test in both languages that failed before; two independent
+looks, their eight findings fixed. Point 7 answered with a real folder on GitHub's Windows machine: Chrome's write is
+refused while Python holds `status.json`, and `writeStatus()` follows the rule. Read: the report, `FORMAT.md` section
+2 and 3.5, `CHANGELOG.md` "What changed for tool authors" 1–16 on `2d75031`. GitHub runs taken from the report (this
+lead chat cannot see the format's runs).
+
+- Open point 3 accepted as is: 3.5 fixes the version as `<major>.<minor>`, so a `1.0.0` marker is not a valid one;
+  a later version that wants another shape must say how 0.2 tools treat it.
+- Open point 2 (a held manifest makes `send()` / `sendReply()` / `open()` throw `not-complete`) → written into task
+  0005's continuation (and 0006 checks it when it merges `main`).
+- The trial page's one timeout on `f79d35b` (cancel step): noted; if it comes back, a small task.
+
+Next: the neighbour leads' OK on points 12–16 (House Planner) and on the whole of 0.2 (Fresing Render, its task
+0284); then merge, and the owner tags `v0.2`.
