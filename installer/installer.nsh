@@ -166,8 +166,11 @@
     ${EndIf}
     ClearErrors
     FindFirst $R1 $R2 "$R0\*"
-    ${DoUntil} ${Errors}
-    ${OrIf} $R2 == ""
+    ${Do}
+      ${If} ${Errors}
+      ${OrIf} $R2 == ""
+        ${ExitDo}
+      ${EndIf}
       ${If} $R2 != "."
       ${AndIf} $R2 != ".."
         System::Call 'kernel32::GetFileAttributesW(w "$R0\$R2") i .s'
