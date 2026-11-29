@@ -105,13 +105,13 @@ learned"). A worker in that repository reads both.
 
 | Folder | Holds |
 | --- | --- |
-| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`) |
+| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`); the pinning guide (task 0012): `pin-guide.js` (when it shows by itself) and `guide/` (its window: `guide.html`, `page.js`, `guide.css`, `preload.js`, and the pictures `step-<n>.svg` with `pictures.js`, made by `tools/make_pictures.py`) |
 | `app/vendor/toolbox-format/` | the format's `toolbox-folder.js`, **copied unchanged** with its licence and `SOURCE.md` (the commit) by `tools/copy-format.js`; never edited here |
 | `app/lang/` | every text the user sees: one file per language, `en.json` complete; the installer's texts too |
-| `installer/` | additions to electron-builder's Windows installer (`installer.nsh`, Windows only); `texts.nsh` is written at build time |
+| `installer/` | additions to electron-builder's Windows installer (`installer.nsh`, Windows only: closing a running app without a question, removing the router's tool folder on uninstall, the pinning guide's marker); its pictures `installerSidebar.bmp` and `installerHeader.bmp` (made by `tools/make_pictures.py`); `texts.nsh` is written at build time |
 | `tests/` | the tests (section 8); `tests/windows/` runs only on GitHub's Windows machine; `tests/data/samples/` (the format's samples) and `tests/format-checker/` (its Python checker), both copied unchanged by `tools/copy-format.js` |
-| `tools/` | `make_icons.py` (the icons, Python + Pillow), `installer-texts.js`, `copy-format.js` (copies the format's code, samples and checker from a checkout of `toolbox-format`: `node tools/copy-format.js <checkout> <tag>`) |
-| `brand/` | the app mark "Ft": the SVG, PNGs, the `.ico`, and the drafts the owner chose from (`brand/drafts/`) |
+| `tools/` | `make_icons.py` (the icons, Python + Pillow), `make_pictures.py` (the installer's pictures and the pinning guide's, from the same mark), `installer-texts.js`, `copy-format.js` (copies the format's code, samples and checker from a checkout of `toolbox-format`: `node tools/copy-format.js <checkout> <tag>`) |
+| `brand/` | the app mark "Ft": the SVG, PNGs, the `.ico`, and the drafts the owner chose from (`brand/drafts/`); `installer-sidebar.png` and `installer-header.png` (the installer's pictures, to look at) |
 | `docs/`, `tasks/` | plans, task files |
 | `.github/workflows/` | `test.yml` (every push), `release.yml` (by hand: installer from `main` as a draft release) |
 
@@ -187,6 +187,7 @@ npm ci                                    # once; Electron, electron-builder, Pl
 pip install -r tools/requirements.txt     # once; Pillow (icons) and jsonschema (the format's checker)
 xvfb-run -a npm test                      # Linux: units, texts, the Toolbox folder, the app under a virtual screen
 python3 tools/make_icons.py --check       # icons up to date
+python3 tools/make_pictures.py --check    # installer and guide pictures up to date
 ```
 
 - `tests/units.test.js` – sizes, placeholders, languages, settings, installer texts.
@@ -200,11 +201,15 @@ python3 tools/make_icons.py --check       # icons up to date
 - `tests/app.test.js` – the app started through Playwright: tray menu, drop window (a dropped or chosen file's name,
   size, type and the tools that take it – chosen through the window's file input, which has real paths), the
   Toolbox folder made at start and checked, a folder of another version left alone, one instance, Start with
-  Windows off and still off after a restart, the language setting, Quit.
+  Windows off and still off after a restart, the language setting, Quit; the pinning guide (once after a first
+  install, not at login, from the menu, Esc, "Don't show again", fits at 125 % and 150 %), a start with `--quit`.
 - `tests/windows/install-test.ps1` – GitHub's Windows machine only: builds the installer, installs it without
   questions, checks the files, Start-menu entry and autostart entry, starts the app as at login (the real
-  `%USERPROFILE%\Toolbox` is made and passes the format's checker), starts it twice,
-  runs `app.test.js` against the installed app (and the registry), uninstalls, and checks nothing is left behind.
+  `%USERPROFILE%\Toolbox` is made and passes the format's checker), starts it twice, shows the pinning guide once,
+  closes it with `--quit`, runs `app.test.js` against the installed app (and the registry), installs again over the
+  running app, uninstalls while it runs (no question; the router's tool folder goes, another tool's folder and what
+  links inside it point to stay), checks nothing is left behind, and once more with a linked `tools` folder, which
+  stays.
 - GitHub runs both at every push (`.github/workflows/test.yml`); the Windows job takes about 3 minutes. Both need
   Python with `jsonschema` for the format's checker.
 - The app keeps test hooks that do nothing unless set: `FRESING_TOOLBOX_DATA` (settings folder),

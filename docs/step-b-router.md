@@ -62,7 +62,10 @@ organisation; installing tools from a catalogue; chains and converters; macOS an
 | 0008 | Windows: "Open with" and "Send to", start with Windows, updates from GitHub Releases | right-click → Open with Toolbox works on the owner's PC; an update installs itself |
 | 0009 | Independent review of all Windows-only code, and the owner's test list click by click | the review's findings are fixed or listed; the owner has run the list |
 
-### Found in the owner's test of 0004 (21 Nov 2026) – for 0008
+### Found in the owner's test of 0004 (21 Nov 2026) – moved to 0012
+
+All three, and 0005's open point 4 (uninstalling removes the router's tool folder), are done in task 0012 on its
+branch. 0008 keeps Explorer's "Open with" / "Send to" and updates.
 
 - The tray icon lands in Windows' overflow (under ^); only the user can move it next to the clock. Tell the user
   once how (Settings → Personalization → Taskbar → Other system tray icons → Fresing ToolBox on), e.g. on first start.
