@@ -1,11 +1,12 @@
 // Trial 1.3: a web tool opened by its web address inside the window vs. a copy shipped with the app.
-// Run: electron host.js <step> <userData> <site folder or URL> [<single file>]. Prints "RESULT {...}" lines.
+// Run: electron host.js, with TRIAL_STEP, TRIAL_DATA, TRIAL_SITE (a folder or an https address) and TRIAL_SINGLE (a file or -)
+// set (not as arguments: on Windows an address as an argument stopped Electron at once). Prints "RESULT {...}" lines.
 // Steps: online (first visit), offline (same run, the site stops answering), restart-offline (a new start, no site),
 // update (the site has a new version), file (the one-file copy opened from disk, no site).
 const { app, BrowserWindow, session } = require('electron');
 const http = require('http'), fs = require('fs'), path = require('path');
 app.commandLine.appendSwitch('no-sandbox');
-const [step, userData, site, single] = process.argv.slice(-4);
+const { TRIAL_STEP: step, TRIAL_DATA: userData, TRIAL_SITE: site, TRIAL_SINGLE: single } = process.env;
 app.setPath('userData', userData);
 const out = v => console.log('RESULT ' + JSON.stringify({ step, ...v }));
 const wait = ms => new Promise(r => setTimeout(r, ms));

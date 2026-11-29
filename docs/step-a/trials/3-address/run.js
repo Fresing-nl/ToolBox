@@ -7,9 +7,10 @@ const lines = [`Trial 1.3 · ${new Date().toISOString()} · ${process.platform} 
   `Site: ${/^https:/.test(site) ? site : 'a copy of House Planner\'s web build served on this machine'}`];
 for (const step of ['online', 'restart-offline', 'update', ...(single === '-' ? [] : ['file'])]) {
   try {
-    const o = execFileSync(electron, ['--no-sandbox', path.join(__dirname, 'host.js'), step, data, site, single], { encoding: 'utf8', timeout: 120000 });
+    const o = execFileSync(electron, ['--no-sandbox', path.join(__dirname, 'host.js')], { encoding: 'utf8', timeout: 120000,
+      env: { ...process.env, TRIAL_STEP: step, TRIAL_DATA: data, TRIAL_SITE: site, TRIAL_SINGLE: single } });
     for (const l of o.split(/\r?\n/)) if (l.startsWith('RESULT ')) lines.push(single === '-' ? l.slice(7) : l.slice(7).split('file://' + path.dirname(single).replace(/\\/g, '/')).join('file://<copy>'));
-  } catch (e) { lines.push(JSON.stringify({ step, error: String(e.message).split('\n')[0] })); }
+  } catch (e) { lines.push(JSON.stringify({ step, error: String(e.message).split('\n').slice(0, 4).join(' | '), stderr: String(e.stderr || '').split('\n').filter(l => !/dbus|DEP0169/.test(l)).slice(0, 6).join(' | ') })); }
 }
 const text = lines.join('\n') + '\n';
 console.log(text);
