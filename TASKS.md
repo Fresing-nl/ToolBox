@@ -33,7 +33,7 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 
 | No. | Title | Status | Who · model · effort | Branch |
 | --- | --- | --- | --- | --- |
-| 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **running** (worker chat, 29 Nov 2026); docs only, lead review before merge | worker · Opus · High | `task/0013-step-a-design-study` |
+| 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **branch pushed, waiting for the lead's review** (29 Nov 2026): trials 1.1–1.4 all yes (Linux and GitHub's Windows), 7 screens, the profile file, plan with build tasks A1–A5 and 5 questions for the owner, brand needs for the Fresing lead – all in the task's report; start at `docs/step-a/README.md` on the branch | worker · Opus · High | `task/0013-step-a-design-study` |
 
 ## Waiting for the owner
 
