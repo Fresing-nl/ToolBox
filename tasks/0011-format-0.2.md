@@ -244,9 +244,10 @@ owner tags `v0.2`, then 0005.
 
 ## Round 3 (lead, 21 Nov 2026) – from task 0005's findings
 
-Task 0005 (the router's folder, built on this branch) found points for the format. One of them breaks the main use
-case of 0.2 at random, so they go in **before the tag**. Same branch, same rules (both languages, tests, changelog).
-**Opus · Medium.** Then stop again for the lead; add a short "Round 3" report below.
+Task 0005 (the router's folder, built on this branch) found points for the format, and House Planner's review of
+0.2 one more (points 5 and 6, added 29 Nov 2026). One of them breaks the main use case of 0.2 at random, so they go in
+**before the tag**. Same branch, same rules (both languages, tests, changelog). **Opus · High** (three rule changes;
+raised from Medium on 29 Nov). Then stop again for the lead; add a short "Round 3" report below.
 
 1. **An empty `job.json` is "not there yet", not `bad-job`** (0005 point 2a). In Chrome,
    `getFileHandle('job.json', {create: true})` puts an empty `job.json` on disk at once; `createWritable()` swaps the
@@ -279,4 +280,19 @@ case of 0.2 at random, so they go in **before the tag**. Same branch, same rules
    and in `CLAUDE.md` "Things learned": on NTFS, Node's writes and deletes are not refused by a reader (POSIX
    semantics, measured in 0005 on Windows Server 2025); the refusals come from Python and .NET writers.
 
-The changelog's "What changed for tool authors" gets one or two short new points (1 and 3 concern every tool).
+5. **A left job only one copy can do** (House Planner's review, 21 Nov 2026, its finding 1 – lead: accepted). Two
+   copies of one tool share an inbox (House Planner's offline file and its web app: different origins, no shared Web
+   Lock), and often only one of them can do a given job (a reply that carries the bake for a house only one copy
+   has). Today 6.3 says a copy takes up **every** job left more than 5 minutes; the copy that cannot do it then holds
+   it and renews its status every 2 minutes, so the copy that can never sees it 5 minutes old. New rule in 6.3: a copy
+   takes up each left job **it can do**; a job it cannot do (only another copy of the tool can) it **leaves alone and
+   does not write**. Such a job may stay `waiting` for days; it ends by the 30-day clean-up (7.4) when no copy ever
+   takes it. `take_up()` / `takeUp()` get a way for the tool to say "not mine" (a callback or a list of job ids – the
+   worker chooses, the same in both languages). **Check the checker:** an old `waiting` (days) must not be a warning
+   or an error; a test with a status 3 days old.
+6. **Say it plainly in the changelog** (House Planner's wording wish, and the lead's own note to both neighbours): a
+   line under points 8 / 11: "`false` from `write_status()` / `writeStatus()` for `waiting` or `working` means *not
+   written now* – refused, or final already. It does not mean the job has ended; read the status if you need to
+   know."
+
+The changelog's "What changed for tool authors" gets short new points (1, 3 and 5 concern every tool).

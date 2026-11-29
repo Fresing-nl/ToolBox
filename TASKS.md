@@ -10,7 +10,7 @@ waiting (for what) · running · done.
 | 0001 | [Independent review of toolbox format v0.1](tasks/0001-independent-review-of-the-format.md) | done – 22 fixes as v0.1.1 ([pull request #1](https://github.com/smholte/toolbox-format/pull/1), merged by the lead 20 Nov 2026 as `cc0356c`, tagged `v0.1.1` by the owner the same evening); 29 rule findings → 0011 | worker · Opus · High | `task/0001-independent-review` |
 | 0002 | Trial on the owner's PC – **done by the owner, 18 Nov 2026, Edge 157 on Windows, real folder**: round trip works (small and 100 MB: written in 0.5 s, back in 13 s with an 8 s stand-in bake); after a restart Edge keeps the folder but asks one click ("Allow again"), and after "Allow on every visit" asks nothing. Left: the same once in Chrome; the stand-in's "slowed down" line also fires for its own bake (a wrong message in `trial/`, for task 0001) | done, two small points left | owner + lead | – |
 | 0010 | [Windows checks on the owner's PC (file names, long paths)](tasks/0010-windows-checks-on-the-owners-pc.md) | done – owner's output 20 Nov 2026, merged | worker · Sonnet · Medium, then owner | `task/0010-windows-checks` |
-| 0011 | [Format 0.2: the rule problems the review found (P1–P29) and the neighbours' findings (P30–P32)](tasks/0011-format-0.2.md) | P1–P32 approved by the lead 21 Nov 2026; round 2 done and approved by the lead 21 Nov 2026; **round 3 open – can start** (0005's findings: an empty `job.json` is "not there yet", read errors are no verdict, the marker of another version, two texts); the neighbour leads review in parallel and hold their OK for round 3; then merge and the owner's tag `v0.2` | worker · Opus · High; rounds 2 and 3 Opus · Medium | `task/0011-format-0.2` |
+| 0011 | [Format 0.2: the rule problems the review found (P1–P29) and the neighbours' findings (P30–P32)](tasks/0011-format-0.2.md) | P1–P32 approved by the lead 21 Nov 2026; round 2 done and approved by the lead 21 Nov 2026; **round 3 open – can start** (0005's findings: an empty `job.json` is "not there yet", read errors are no verdict, the marker of another version, two texts; House Planner's finding: a left job only one copy can do; the `false` wording). House Planner: OK on points 1–11 after round 3; Fresing Render: answer still due; then merge and the owner's tag `v0.2` | worker · Opus · High; round 2 Opus · Medium; round 3 Opus · High | `task/0011-format-0.2` |
 
 ## Lane: Router (`smholte/ToolBox`)
 
@@ -19,7 +19,8 @@ waiting (for what) · running · done.
 | 0003 | Plan step B: [docs/step-b-router.md](docs/step-b-router.md), with the owner's six answers | done (18 Nov 2026) | lead | – |
 | 0004 | [The router's skeleton: tray app, drop window, installer, tests](tasks/0004-router-skeleton.md) | done – the owner's test on his PC passed (21 Nov 2026); three small findings → 0008 | worker · Opus · High | `task/0004-router-skeleton` |
 | 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **waiting for the owner's `v0.2` tag** – done and green on GitHub (Linux, Windows) on the branch, built on `task/0011-format-0.2` `8cd350b`; after the tag: copy from the tag, test, **follow the marker rule of 0011 round 3 point 3** (rewrite an older marker, leave a newer one; the owner's steps 4 change with it), merge, release 0.2.0, owner's test (steps in the task file). Its findings for the Format lane went into 0011 round 3 | worker · Opus · High | `task/0005-router-folder` |
-| 0006–0009 | The popup and routes · jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
+| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **open – can start** (29 Nov 2026), on a branch made from `task/0005-router-folder`; stops at a pushed branch until 0005 is merged | worker · Opus · High | `task/0006-popup-and-routes` |
+| 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
 
 ## Lane: Window (`smholte/ToolBox`)
 
@@ -27,7 +28,7 @@ Nothing yet; after the router.
 
 ## Waiting for the owner
 
-- Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat; then test ToolBox 0.2.0 on his PC (task 0005, steps in its report).
+- Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (after 0006 has pushed, if it still runs); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report).
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
 
