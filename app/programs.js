@@ -34,9 +34,10 @@ function script(ext) {
   return lines.join('\n').split('__EXT__').join(ext).split('__MAX__').join(String(MAX_PROGRAMS));
 }
 
-/** What the script's answer holds that can be offered: [{ name, path }], each an existing absolute .exe, once
-    (Windows does not tell capitals apart in paths), never one of NOT_A_CHOICE nor ToolBox itself (`self`). */
-function cleanList(list, self, exists = (p) => fs.existsSync(p)) {
+/** What the script's answer holds that can be offered: [{ name, path }], each an .exe on a drive (C:\…), once
+    (Windows does not tell capitals apart in paths), never one of NOT_A_CHOICE nor ToolBox itself (`self`). That it
+    exists, on a fixed drive, the script has checked (no look at a network drive from here: it could hold up the app). */
+function cleanList(list, self) {
   const out = [];
   const seen = new Set();
   for (const item of Array.isArray(list) ? list : []) {
@@ -45,7 +46,6 @@ function cleanList(list, self, exists = (p) => fs.existsSync(p)) {
     const key = p.toLowerCase();
     if (!/^[a-zA-Z]:\\/.test(p) || !key.endsWith('.exe') || seen.has(key)) continue;
     if (NOT_A_CHOICE.has(path.win32.basename(key)) || (self && key === self.toLowerCase())) continue;
-    if (!exists(p)) continue;
     seen.add(key);
     out.push({ name: item.name.trim().slice(0, 200) || path.win32.basename(p, '.exe'), path: p });
   }
@@ -53,7 +53,8 @@ function cleanList(list, self, exists = (p) => fs.existsSync(p)) {
 }
 
 /** The programs Windows lists for this extension (".step"): [{ name, path }], sorted by name. Empty on other
-    systems, for an extension the format would not name, and when the registry cannot be read (never throws). */
+    systems and for an extension the format would not name; null when the list could not be read (PowerShell
+    missing, blocked or refused, e.g. in Constrained Language Mode, or slower than 15 s). Never throws. */
 function openWithList(ext, { self = process.execPath, platform = process.platform } = {}) {
   ext = String(ext || '').toLowerCase();
   if (platform !== 'win32' || !EXT.test(ext)) return Promise.resolve([]);
@@ -61,12 +62,12 @@ function openWithList(ext, { self = process.execPath, platform = process.platfor
   return new Promise((resolve) => {
     let child;
     try {
-      const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded]; // not shown
+      const args = ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded]; // not shown
       child = spawn(powershell(), args, {
         windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
       });
     } catch {
-      resolve([]);
+      resolve(null);
       return;
     }
     const chunks = [];
@@ -78,15 +79,16 @@ function openWithList(ext, { self = process.execPath, platform = process.platfor
     });
     child.on('error', () => {
       clearTimeout(timer);
-      resolve([]);
+      resolve(null);
     });
     child.on('close', () => {
       clearTimeout(timer);
       try {
         const json = Buffer.from(Buffer.concat(chunks).toString('ascii').trim(), 'base64').toString('utf8');
-        resolve(cleanList(JSON.parse(json), self));
+        const list = JSON.parse(json);
+        resolve(Array.isArray(list) ? cleanList(list, self) : null);
       } catch {
-        resolve([]);
+        resolve(null);
       }
     });
   });
@@ -94,9 +96,15 @@ function openWithList(ext, { self = process.execPath, platform = process.platfor
 
 /** Start a program with one file: the file's path is its one argument, passed as an argument list (no shell, no
     string-joining, so spaces, &, ^, % and any letter arrive as they are), detached from ToolBox, in the file's
-    folder. Resolves { ok: true } once the program has started, { ok: false, code } when it could not be. */
+    folder. Resolves { ok: true } once the program has started, { ok: false, code } when it could not be (EACCES on
+    Windows: also a program that asks for administrator rights; ToolBox starts none that way). The file must be an
+    absolute path, so it can never be read as a switch of the program. */
 function startProgram(program, file) {
   return new Promise((resolve) => {
+    if (typeof file !== 'string' || !path.isAbsolute(file) || typeof program !== 'string' || !path.isAbsolute(program)) {
+      resolve({ ok: false, code: 'EINVAL' });
+      return;
+    }
     let child;
     let cwd;
     try {

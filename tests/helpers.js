@@ -171,8 +171,11 @@ const AWKWARD = path.join('Parts & Más', 'Bracket v2 & Co ^ 100% é.step');
 
 // ---------------------------------------------------------------- Windows: made-up "Open with" entries (task 0006)
 const EXT = '.tbsix';
-const KEYS = ['HKCU\\Software\\Classes\\' + EXT, 'HKCU\\Software\\Classes\\FresingTest.TbSix', 'HKCU\\Software\\Classes\\FresingTest.TbSixTwo',
-  'HKCU\\Software\\Classes\\Applications\\tb-echo-three.exe', 'HKCU\\Software\\Classes\\Applications\\tb-echo-args.exe'];
+const CLASSES = 'HKCU\\Software\\Classes\\';
+const KEYS = [CLASSES + EXT, CLASSES + 'FresingTest.TbSix', CLASSES + 'FresingTest.TbSixTwo', CLASSES + 'FresingTest.TbSixFour',
+  CLASSES + 'FresingTest.TbSixSix', ...['args', 'three', 'seven'].map((n) => CLASSES + 'Applications\\tb-echo-' + n + '.exe'),
+  'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\' + EXT,
+  'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\tb-echo-five.exe'];
 
 function reg(...args) {
   const { spawnSync } = require('child_process');
@@ -185,21 +188,65 @@ function removeKeys() {
   for (const k of KEYS) spawnSync('reg.exe', ['delete', k, '/f'], { encoding: 'utf8' });
 }
 
-/** made-up programs registered for a made-up extension, three ways: a ProgID with a quoted command and a
-    FriendlyAppName on Applications\<exe>, a ProgID with an unquoted command, and an OpenWithList entry */
+/** Made-up programs registered for a made-up extension under HKCU, every way the "Open with" list reads (one test
+    program, compiled once, copied under other names). Returns the paths, and `expected`: the list as ToolBox must
+    show it (by name; paths in their long form, as Windows gives them). Not listed: a command with more than the file
+    in it (six) and a program marked NoOpenWith (seven). */
 function registerMadeUp(dir) {
   const one = argsProgram(path.join(dir, 'Made up Viewer'), 'tb-echo-args');
-  const two = argsProgram(path.join(dir, 'Second & Viewer'), 'tb-echo-two');
-  const three = argsProgram(path.join(dir, 'Third'), 'tb-echo-three');
+  const copy = (folder, name) => {
+    const p = path.join(dir, folder, name + '.exe');
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.copyFileSync(one, p);
+    return p;
+  };
+  const two = copy('Second & Viewer', 'tb-echo-two');
+  const three = copy('Third', 'tb-echo-three');
+  const four = copy('Four', 'tb-echo-four');
+  const five = copy('Five', 'tb-echo-five');
+  const six = copy('Six', 'tb-echo-six');
+  const seven = copy('Seven', 'tb-echo-seven');
   removeKeys();
-  reg('add', 'HKCU\\Software\\Classes\\' + EXT + '\\OpenWithProgids', '/v', 'FresingTest.TbSix', '/t', 'REG_NONE', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\' + EXT + '\\OpenWithProgids', '/v', 'FresingTest.TbSixTwo', '/t', 'REG_NONE', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\FresingTest.TbSix\\shell\\open\\command', '/ve', '/d', '"' + one + '" "%1"', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\Applications\\tb-echo-args.exe', '/v', 'FriendlyAppName', '/d', 'Made-up Viewer é', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\FresingTest.TbSixTwo\\shell\\open\\command', '/ve', '/d', two + ' %1', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\' + EXT + '\\OpenWithList\\tb-echo-three.exe', '/f');
-  reg('add', 'HKCU\\Software\\Classes\\Applications\\tb-echo-three.exe\\shell\\open\\command', '/ve', '/d', '"' + three + '" "%1"', '/f');
-  return { one, two, three };
+  // 1. a ProgID with a quoted command; its name from Applications\<exe>\FriendlyAppName
+  reg('add', CLASSES + EXT + '\\OpenWithProgids', '/v', 'FresingTest.TbSix', '/t', 'REG_NONE', '/f');
+  reg('add', CLASSES + 'FresingTest.TbSix\\shell\\open\\command', '/ve', '/d', '"' + one + '" "%1"', '/f');
+  reg('add', CLASSES + 'Applications\\tb-echo-args.exe', '/v', 'FriendlyAppName', '/d', 'Made-up Viewer é', '/f');
+  // 2. a ProgID with an unquoted command (spaces and & in the folder's name)
+  reg('add', CLASSES + EXT + '\\OpenWithProgids', '/v', 'FresingTest.TbSixTwo', '/t', 'REG_NONE', '/f');
+  reg('add', CLASSES + 'FresingTest.TbSixTwo\\shell\\open\\command', '/ve', '/d', two + ' %1', '/f');
+  // 3. OpenWithList → Applications\<exe>\shell; a FriendlyAppName of the "@dll,-id" kind is not a name
+  reg('add', CLASSES + EXT + '\\OpenWithList\\tb-echo-three.exe', '/f');
+  reg('add', CLASSES + 'Applications\\tb-echo-three.exe\\shell\\open\\command', '/ve', '/d', '"' + three + '" "%1"', '/f');
+  reg('add', CLASSES + 'Applications\\tb-echo-three.exe', '/v', 'FriendlyAppName', '/d', '@shell32.dll,-1', '/f');
+  // 4. Explorer's per-user OpenWithProgids → a ProgID whose default verb is named, its command a REG_EXPAND_SZ with
+  //    %TEMP%, its name the verb's FriendlyAppName
+  const fileExts = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\' + EXT;
+  reg('add', fileExts + '\\OpenWithProgids', '/v', 'FresingTest.TbSixFour', '/t', 'REG_NONE', '/f');
+  reg('add', CLASSES + 'FresingTest.TbSixFour\\shell', '/ve', '/d', 'view', '/f');
+  const temp = process.env.TEMP || os.tmpdir();
+  const fourCmd = four.toLowerCase().startsWith(temp.toLowerCase()) ? '%TEMP%' + four.slice(temp.length) : four;
+  reg('add', CLASSES + 'FresingTest.TbSixFour\\shell\\view\\command', '/ve', '/t', 'REG_EXPAND_SZ', '/d', '"' + fourCmd + '" "%1"', '/f');
+  reg('add', CLASSES + 'FresingTest.TbSixFour\\shell\\view', '/v', 'FriendlyAppName', '/d', 'Four by verb', '/f');
+  // 5. Explorer's per-user OpenWithList (a program picked before) → App Paths
+  reg('add', fileExts + '\\OpenWithList', '/v', 'a', '/d', 'tb-echo-five.exe', '/f');
+  reg('add', fileExts + '\\OpenWithList', '/v', 'MRUList', '/d', 'a', '/f');
+  reg('add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\tb-echo-five.exe', '/ve', '/d', five, '/f');
+  // 6. not listed: a command with more than the file in it
+  reg('add', CLASSES + EXT + '\\OpenWithProgids', '/v', 'FresingTest.TbSixSix', '/t', 'REG_NONE', '/f');
+  reg('add', CLASSES + 'FresingTest.TbSixSix\\shell\\open\\command', '/ve', '/d', '"' + six + '" -jar made-up.jar "%1"', '/f');
+  // 7. not listed: NoOpenWith
+  reg('add', CLASSES + EXT + '\\OpenWithList\\tb-echo-seven.exe', '/f');
+  reg('add', CLASSES + 'Applications\\tb-echo-seven.exe\\shell\\open\\command', '/ve', '/d', '"' + seven + '" "%1"', '/f');
+  reg('add', CLASSES + 'Applications\\tb-echo-seven.exe', '/v', 'NoOpenWith', '/d', '', '/f');
+  const long = (p) => fs.realpathSync.native(p);
+  const expected = [
+    { name: 'Four by verb', path: long(four) },
+    { name: 'Made-up Viewer é', path: long(one) },
+    { name: 'tb-echo-five', path: long(five) },
+    { name: 'tb-echo-three', path: long(three) },
+    { name: 'tb-echo-two', path: long(two) },
+  ];
+  return { one, two, three, four, five, six, seven, expected };
 }
 
 module.exports = { AWKWARD, registerMadeUp, removeKeys, REG_EXT: EXT, REG_KEYS: KEYS, argsProgram, argsGot, ROOT, tempDir, launch, runPlain, waitFor, clickMenu, menuItems, dropWindow, SAMPLES, CHECKER, PYTHON, sampleFolder, check };

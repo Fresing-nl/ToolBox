@@ -193,6 +193,9 @@ test('a program gets the file\'s path whole as its one argument (spaces, capital
     const gone = await programs.startProgram(path.join(dir, 'gone.exe'), file);
     assert.equal(gone.ok, false);
     assert.equal(gone.code, 'ENOENT');
+    // never a relative path: a program could take it for one of its switches
+    assert.deepEqual(await programs.startProgram(prog, '--flag=1'), { ok: false, code: 'EINVAL' });
+    assert.deepEqual(await programs.startProgram('viewer', file), { ok: false, code: 'EINVAL' });
   } finally {
     delete process.env.TB_ARGS_OUT;
   }
@@ -206,7 +209,6 @@ test('the "Open with" list: checked extension, cleaned answer, empty off Windows
   assert.ok(Buffer.from(s, 'utf16le').toString('base64').length < 30000, 'fits a Windows command line');
   if (!WINDOWS) assert.deepEqual(await programs.openWithList('.step'), []);
   assert.deepEqual(await programs.openWithList('not an ext', { platform: 'win32' }), []);
-  const exists = () => true;
   assert.deepEqual(programs.cleanList([
     { name: 'Viewer', path: 'C:\\Programs\\Viewer.exe' },
     { name: 'Viewer again', path: 'c:\\programs\\VIEWER.exe' },
@@ -217,27 +219,23 @@ test('the "Open with" list: checked extension, cleaned answer, empty off Windows
     { name: 'Network', path: '\\\\server\\share\\v.exe' },
     { name: '  Ändern  ', path: 'D:\\Ändern\\ä.exe' },
     { name: 7, path: 'C:\\x.exe' }, null,
-  ], 'C:\\apps\\fresing toolbox.exe', exists), [
+  ], 'C:\\apps\\fresing toolbox.exe'), [
     { name: 'Ändern', path: 'D:\\Ändern\\ä.exe' },
     { name: 'Viewer', path: 'C:\\Programs\\Viewer.exe' },
   ]);
-  assert.deepEqual(programs.cleanList([{ name: 'Gone', path: 'C:\\Gone\\gone.exe' }], '', () => false), []);
+  assert.deepEqual(programs.cleanList([{ name: '', path: 'C:\\Tools\\v.exe' }], ''), [{ name: 'v', path: 'C:\\Tools\\v.exe' }]);
 });
 
 // ---------------------------------------------------------------- Windows: the registry
 test('Windows: the "Open with" list is read from the registry, with names, for the user', { skip: !WINDOWS && 'Windows only' }, async () => {
   const dir = tempDir('openwith');
   try {
-    const { one, two, three } = registerMadeUp(dir);
+    const { expected } = registerMadeUp(dir);
     const started = Date.now();
     const list = await programs.openWithList(EXT);
     const ms = Date.now() - started;
     console.log(`# the "Open with" list took ${ms} ms: ${JSON.stringify(list)}`);
-    assert.deepEqual(list, [
-      { name: 'Made-up Viewer é', path: one },
-      { name: 'tb-echo-three', path: three },
-      { name: 'tb-echo-two', path: two },
-    ]);
+    assert.deepEqual(list, expected);
     assert.deepEqual(await programs.openWithList('.tbnone'), [], 'an extension nobody registered: an empty list');
     // the program found there gets the file whole
     const file = path.join(dir, AWKWARD.replace('.step', EXT));
@@ -246,7 +244,7 @@ test('Windows: the "Open with" list is read from the registry, with names, for t
     const out = path.join(dir, 'args.txt');
     process.env.TB_ARGS_OUT = out;
     try {
-      assert.deepEqual(await programs.startProgram(list[2].path, file), { ok: true });
+      assert.deepEqual(await programs.startProgram(list[4].path, file), { ok: true });
       assert.deepEqual(await waitFor(() => argsGot(out), 'the program to run'), [file]);
     } finally {
       delete process.env.TB_ARGS_OUT;

@@ -66,6 +66,8 @@ function Snapshot {
     if (Test-Path $dir) { Get-ChildItem -Force $dir | ForEach-Object { $out += "file: $($_.FullName)" } }
   }
   foreach ($key in @('HKCU:\Software', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                     'HKCU:\Software\Classes\Applications', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths',
+                     'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts',
                      'HKCU:\Software\Classes', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings')) {
     Get-ChildItem $key -ErrorAction SilentlyContinue | ForEach-Object { $out += "key: $($_.Name)" }
   }
@@ -183,7 +185,8 @@ $after = Snapshot
 $new = @($after | Where-Object { $before -notcontains $_ })
 # Other programs on GitHub's machine also write while the test runs (Firefox made its Mozilla folders once). What
 # could be ours: a name with Fresing, ToolBox or Electron in it, or a GUID-named key (electron-builder's install key).
-$ours = '(?i)fresing|toolbox|electron|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+# The app tests of task 0006 write made-up "Open with" entries (.tbsix, tb-echo-*.exe) and remove them again.
+$ours = '(?i)fresing|toolbox|electron|tbsix|tb-echo|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 $left = @($new | Where-Object { $_ -match $ours })
 foreach ($l in $new) {
   if ($l -match $ours) { Write-Host "      left behind: $l" } else { Write-Host "      new, not ours (ignored): $l" }

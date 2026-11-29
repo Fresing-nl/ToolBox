@@ -115,6 +115,7 @@
     else if (r.code === 'not-found') text = t('open.failed-not-found', { name: r.name || '' });
     else if (r.code === 'bad-name') text = t('open.failed-name');
     else if (r.kind === 'tool') text = t('open.failed-tool', { name: r.name });
+    else if (r.kind === 'program' && r.code === 'EACCES') text = t('open.failed-program-rights', { name: r.name });
     else if (r.kind === 'program') text = t('open.failed-program', { name: r.name });
     else text = t('open.failed-website');
     $('result-text').textContent = text;
@@ -302,6 +303,10 @@
       return;
     }
     programList = answer.list;
+    if (answer.failed) {
+      $('programs-note').textContent = t('add.programs-failed');
+      return;
+    }
     if (!programList.length) {
       $('programs-note').textContent = t('add.programs-none', { ext: v.ext || '–' });
       return;

@@ -39,7 +39,7 @@ const state = {
   current: null,       // the file shown: { id, path (as dropped), real, name, type, typeName, ext, opened, result }
   lastOpen: null,      // what the last hand-over did (for the tests)
   lastDrag: null,      // the last file dragged out of the window (for the tests)
-  programList: [],     // the "Open with" list last shown
+  programList: { file: 0, list: [] },   // the "Open with" list last shown, and the file it was for
   fileCount: 0,
 };
 
@@ -250,6 +250,7 @@ async function look(files) {
   const first = files.find((f) => !f.folder);
   if (!first) return null;
   if (!first.path) return { kind: 'no-path', folder: folderView() };
+  if (!path.isAbsolute(first.path)) return { kind: 'no-path', folder: folderView() };   // task 0006: never a relative one
   const seen = await state.folder.look(first.path);
   seen.folder = folderView();
   state.lastLook = seen;
@@ -481,13 +482,14 @@ function start() {
   ipcMain.handle('toolbox:programs', async (event, v) => {
     const cur = currentFile(id(v));
     if (!cur) return null;
-    state.programList = await programs.openWithList(cur.ext);
+    const list = await programs.openWithList(cur.ext);
+    state.programList = { file: cur.id, list: list || [] };
     writeStatus();
-    return { windows: process.platform === 'win32', list: state.programList.map((p) => ({ name: p.name, path: p.path })) };
+    return { windows: process.platform === 'win32', failed: list === null, list: state.programList.list.map((p) => ({ name: p.name, path: p.path })) };
   });
   ipcMain.handle('toolbox:add-program', (event, v) => {
     const cur = currentFile(id(v));
-    const p = cur && Number.isInteger(v.index) ? state.programList[v.index] : null;
+    const p = cur && state.programList.file === cur.id && Number.isInteger(v.index) ? state.programList.list[v.index] : null;
     return p ? addProgram(cur, p.path, p.name) : null;
   });
   ipcMain.handle('toolbox:browse', (event, v) => {

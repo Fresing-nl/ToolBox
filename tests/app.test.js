@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { ROOT, SAMPLES, tempDir, launch, runPlain, waitFor, clickMenu, menuItems, dropWindow, sampleFolder, check } = require('./helpers');
-const { argsProgram, argsGot, AWKWARD, registerMadeUp, removeKeys, REG_EXT } = require('./helpers');
+const { argsProgram, argsGot, AWKWARD, registerMadeUp, removeKeys, REG_EXT, REG_KEYS } = require('./helpers');
 
 const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'lang', 'en.json'), 'utf8'));
 const INSTALLED = !!process.env.TOOLBOX_EXE;
@@ -224,6 +224,10 @@ function copySample(from, to) {
   return to;
 }
 
+// a path in one spelling (Windows may give the short 8.3 form of a temporary folder, or the long one)
+const real = (p) => fs.realpathSync.native(p);
+const ranWith = async (out, what) => (await waitFor(() => argsGot(out), what)).map(real);
+
 const optionLabels = (page) => page.$$eval('#choices [role="option"]', (els) => els.map((e) => e.firstChild.textContent));
 const marked = (page) => page.$eval('#choices', (ul) => {
   const li = ul.querySelector('[aria-selected="true"]');
@@ -304,11 +308,11 @@ test('a program added with Browse… opens the file; "Always use" then opens at 
     await page.check('#always');
     await page.focus('#choices');
     await page.keyboard.press('Enter');
-    assert.deepEqual(await waitFor(() => argsGot(out), 'the program to run'), [file], 'the path arrives whole');
+    assert.deepEqual(await ranWith(out, 'the program to run'), [real(file)], 'the path arrives whole');
     await waitFor(async () => (await page.textContent('#result-text')) === fill('open.opened', { name: progName }), 'the result line');
     let rt = await getRoutes(app);
     assert.equal(rt.own.length, 1);
-    assert.deepEqual([rt.own[0].kind, rt.own[0].path, rt.own[0].types], ['program', prog, ['step']]);
+    assert.deepEqual([rt.own[0].kind, real(rt.own[0].path), rt.own[0].types], ['program', real(prog), ['step']]);
     assert.deepEqual(rt.defaults.step, { route: { kind: 'own', id: rt.own[0].id }, typeName: 'STEP model' });
     if (!INSTALLED) {
       const saved = JSON.parse(fs.readFileSync(path.join(await app.evaluate(({ app: a }) => a.getPath('userData')), 'settings.json'), 'utf8'));
@@ -318,7 +322,7 @@ test('a program added with Browse… opens the file; "Always use" then opens at 
     // next time: at once, with the note
     fs.unlinkSync(out);
     await pickFile(app, page, file);
-    assert.deepEqual(await waitFor(() => argsGot(out), 'the program to run again'), [file]);
+    assert.deepEqual(await ranWith(out, 'the program to run again'), [real(file)]);
     assert.equal(await page.isVisible('#choose'), false, 'no popup');
     assert.equal(await page.textContent('#result-text'), fill('open.opened', { name: progName }));
     assert.equal(await page.isVisible('#change'), true);
@@ -396,7 +400,7 @@ test('a website route: only https; it opens in the browser (a stand-in here) and
       globalThis.toolbox.state.dropWindow.webContents.startDrag = (item) => { globalThis.dragged = item.file; };
     });
     await page.dispatchEvent('#drag', 'dragstart');
-    assert.equal(await waitFor(() => app.evaluate(() => globalThis.dragged), 'the drag'), file);
+    assert.equal(real(await waitFor(() => app.evaluate(() => globalThis.dragged), 'the drag')), real(file));
     assert.deepEqual(jobsOf(await app.evaluate(() => globalThis.toolbox.state.folder.path), RENDER), [], 'nothing was sent to a tool');
   } finally {
     await resetRoutes(app).catch(() => {});
@@ -509,7 +513,7 @@ test('Windows: Add a route offers the programs Windows lists for the extension, 
   const app = await launch({ data: dataDir('openwith'), folder: sampleFolder(true), env: { TB_ARGS_OUT: out } });
   try {
     await resetRoutes(app);
-    const { one } = registerMadeUp(dir);
+    const { one, expected } = registerMadeUp(dir);
     const page = await ready(app);
     const file = path.join(dir, AWKWARD.replace(/\.step$/, REG_EXT));
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -521,16 +525,18 @@ test('Windows: Add a route offers the programs Windows lists for the extension, 
     await waitFor(() => page.isVisible('#add'), 'Add a route');
     await waitFor(() => page.isVisible('#programs'), 'the "Open with" list', 30000);
     const names = await page.$$eval('#programs [role="option"]', (els) => els.map((e) => e.firstChild.textContent));
-    assert.deepEqual(names, ['Made-up Viewer é', 'tb-echo-three', 'tb-echo-two']);
+    assert.deepEqual(names, expected.map((p) => p.name));
     await page.focus('#programs');
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await waitFor(() => page.isVisible('#choose'), 'the popup again');
     assert.equal(await marked(page), 'Made-up Viewer é');
     await page.keyboard.press('Enter');
-    assert.deepEqual(await waitFor(() => argsGot(out), 'the program to run'), [file], 'the path arrives whole');
-    assert.equal((await getRoutes(app)).own[0].path, one);
+    assert.deepEqual(await ranWith(out, 'the program to run'), [real(file)], 'the path arrives whole');
+    assert.equal((await getRoutes(app)).own[0].path, fs.realpathSync.native(one));
   } finally {
     removeKeys();
+    for (const k of REG_KEYS) assert.notEqual(require('child_process').spawnSync('reg.exe', ['query', k]).status, 0, k + ' is removed');
     await resetRoutes(app).catch(() => {});
     await closeApp(app);
   }
