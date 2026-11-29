@@ -37,8 +37,6 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 
 ## Waiting for the owner
 
-- Start the worker for 0012 (sentence in the lead chat of 29 Nov). 0013 is running.
-
 - Tag `v0.2` (after the neighbour leads' OK), then say "continue task 0005" in a worker chat (after 0006 has pushed, if it still runs); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report).
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
