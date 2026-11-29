@@ -1,9 +1,9 @@
 # 0013 – Step A, the window: design study (findings, screens, plan – no app code)
 
-**Who:** worker · **Status:** open · **Lane:** Window
+**Who:** worker · **Status:** running · **Lane:** Window
 **Repository it changes:** `smholte/ToolBox` (only `docs/step-a/` and this task file; read-only: `smholte/Fresing`,
 `smholte/toolbox-format`, `smholte/house-planner`) · **Branch:** `task/0013-step-a-design-study`
-**Started by:** (chat / date) · **Model:** Opus · High · **Merge:** lead review before merge
+**Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · High · **Merge:** lead review before merge
 
 ## Goal
 
