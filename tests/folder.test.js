@@ -869,3 +869,80 @@ test('review: names Windows would change are refused on Windows', { skip: !WINDO
   const d = adapter.directory(tempDir('winnames'));
   for (const bad of ['a:b', 'a.', 'a ']) await assert.rejects(d.getFileHandle(bad, { create: true }), TypeError, bad);
 });
+
+test('review 2: a folder moved to a newer version while the router runs is seen at the next tick and at a drop', async () => {
+  const root = sampleFolder(true);
+  const changes = [];
+  const r = router(root, { onChange: (s) => changes.push(`${s.state} ${s.version}`) });
+  await r.connect();
+  const step = path.join(FILES, 'sample-part.step');
+  assert.deepEqual((await r.look(step)).tools.map((t) => t.name), ['Fresing Render']);
+  const marker = path.join(root, 'toolbox-folder.json');
+  fs.writeFileSync(marker, '{"format": "toolbox-folder", "version": "0.3"}\n');
+  let s = await r.look(step);
+  assert.deepEqual([s.folder.state, s.folder.version], ['newer', '0.3'], 'at a drop: newer, not "no tool takes it"');
+  fs.writeFileSync(marker, '{"format": "toolbox-folder", "version": "0.4"}\n');
+  s = await r.tick();
+  assert.deepEqual([s.state, s.version], ['newer', '0.4'], 'at a tick');
+  assert.equal(fs.readFileSync(marker, 'utf8'), '{"format": "toolbox-folder", "version": "0.4"}\n', 'left as it is');
+  assert.deepEqual(changes, ['ok null', 'newer 0.3', 'newer 0.4'], 'the drop window hears of a new version too');
+  await r.close();
+});
+
+test('review 2: a refused write of the marker is "busy", the old marker whole; written at the next tick', async () => {
+  const root = path.join(tempDir('refusedmarker'), 'Toolbox');
+  fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
+  const marker = path.join(root, 'toolbox-folder.json');
+  fs.writeFileSync(marker, '{"format": "toolbox-folder", "version": "0.1"}\n');
+  const r = router(root);
+  const refused = refuseRenames(() => false);
+  try {
+    assert.equal((await r.connect()).state, 'busy');
+  } finally {
+    refused.undo();
+  }
+  assert.equal(fs.readFileSync(marker, 'utf8'), '{"format": "toolbox-folder", "version": "0.1"}\n');
+  assert.deepEqual(temps(root), [], 'nothing left beside it');
+  assert.equal((await r.tick()).state, 'ok');
+  assert.deepEqual(JSON.parse(fs.readFileSync(marker, 'utf8')), { format: 'toolbox-folder', version: '0.2' });
+  await r.close();
+});
+
+test('review 2: an empty folder with only what a crash left of a marker write is still made the Toolbox folder', async () => {
+  for (const left of ['.tb-0123456789ab.tmp', 'toolbox-folder.json.4242-9f3c2a1b.tmp']) {
+    const root = path.join(tempDir('leftover'), 'Toolbox');
+    fs.mkdirSync(root);
+    fs.writeFileSync(path.join(root, left), '{"format": "toolbox-');
+    assert.equal((await router(root).connect()).state, 'ok', left);
+    assert.ok(fs.existsSync(path.join(root, 'toolbox-folder.json')));
+  }
+  const root = path.join(tempDir('leftover'), 'Toolbox');
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(root, 'notes.tmp'), 'mine');
+  assert.equal((await router(root).connect()).state, 'not-toolbox', 'any other file: a folder of the user\'s own');
+});
+
+test('review 2: a drop while the marker is held says "drop again", never a type without the tools\' own types', async () => {
+  const root = sampleFolder(true);
+  const r = router(root);
+  const held = refuseReads('/toolbox-folder.json');
+  try {
+    await r.connect();
+    assert.equal(r.state, 'busy');
+    const s = await r.look(path.join(FILES, 'sample-house.hpscene'));
+    assert.deepEqual([s.busy, s.type, s.typeName, s.tools], [true, null, null, []]);
+  } finally {
+    held.undo();
+  }
+  assert.equal((await r.tick()).state, 'ok');
+  assert.equal((await r.look(path.join(FILES, 'sample-house.hpscene'))).typeName, 'House Planner scene');
+  await r.close();
+});
+
+test('review 2: a marker larger than the format\'s JSON limit is broken (written new), never read whole', async () => {
+  const root = path.join(tempDir('bigmarker'), 'Toolbox');
+  fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'toolbox-folder.json'), ' '.repeat(1024 * 1024 + 1));
+  assert.equal((await router(root).connect()).state, 'ok');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'toolbox-folder.json'), 'utf8')), { format: 'toolbox-folder', version: '0.2' });
+});

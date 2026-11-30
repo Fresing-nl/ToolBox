@@ -64,6 +64,9 @@ async function writeFile(dir, name, data) {
 }
 
 const MARKER = 'toolbox-folder.json';
+/** what a crash may leave of a write of the marker: the adapter's own (.tb-….tmp) and the format's Python's */
+const LEFTOVER = /^(\.tb-[0-9a-f]{12}|toolbox-folder\.json\.[0-9]+-[0-9a-f]+)\.tmp$/;
+const MAX_MARKER = 1024 * 1024;   // as the format's JSON limit: larger is broken, and never read whole
 
 /** "0.2" as [0, 2]; null when it is not such a version (as the format's Python reads it) */
 function versionOf(text) {
@@ -79,6 +82,7 @@ async function readMarker(root) {
   let bytes;
   try {
     const f = await (await root.getFileHandle(MARKER)).getFile();
+    if (f.size > MAX_MARKER) return { state: 'broken' };
     bytes = new Uint8Array(await f.arrayBuffer());
   } catch (err) {
     if (err && err.name === 'NotFoundError') return { state: 'missing' };          // not shown
@@ -125,7 +129,7 @@ class RouterFolder {
   }
 
   async _connect() {
-    const before = this.state;
+    const before = `${this.state} ${this.version}`;
     this.box = null;
     this.version = null;
     // 'connecting' until the router's own files are written: 'ok' means they are there (or will be at the next tick)
@@ -148,7 +152,7 @@ class RouterFolder {
       }
     }
     if (this.state === 'connecting') this.state = found;   // else a write found the folder gone meanwhile
-    if (this.state !== before && this.opts.onChange) {
+    if (`${this.state} ${this.version}` !== before && this.opts.onChange) {
       try { this.opts.onChange(this.summary()); } catch { /* the window is gone: nothing to tell */ }
     }
     return this.summary();
@@ -193,9 +197,15 @@ class RouterFolder {
     return this.box.tools ? 'ok' : (this.box = null, 'not-toolbox');
   }
 
+  /** true while toolbox-folder.json is still of this version; a held one says nothing (true: no change seen) */
+  async _markerStillMine() {
+    const m = await readMarker(adapter.directory(this.path));
+    return m.state === 'ok' || m.state === 'busy';
+  }
+
   async _empty(root) {
     for await (const [name, h] of root.entries()) {
-      if (name.endsWith('.crswap')) continue;
+      if (name.endsWith('.crswap') || LEFTOVER.test(name)) continue;   // half writes a crash left (here or elsewhere)
       if (name.toLowerCase() === 'tools' && h.kind === 'directory') {
         for await (const inner of h.entries()) if (inner) return false;
         continue;
@@ -253,6 +263,8 @@ class RouterFolder {
       if (this.state !== 'ok' || !fs.existsSync(path.join(this.path, 'toolbox-folder.json')) || !fs.existsSync(own)) {
         return await this.connect();
       }
+      // another tool may have moved the folder to a newer version meanwhile (the router runs for days): look again
+      if (!await this._markerStillMine()) return await this.connect();
       await this._writeOwn();
       await this.alive();
     } catch (err) {
@@ -285,9 +297,9 @@ class RouterFolder {
 
   /** The other tools of the folder, read fresh: [{ id, name, open, actions }]. TbError 'not-complete' when a
       manifest cannot be read right now (another program holds it): try again – the tool is there. */
-  async tools() {
-    if (!this.box) return [];
-    const all = await this.box.all(true);
+  async tools(box = this.box) {
+    if (!box) return [];
+    const all = await box.all(true);
     return all.filter((t) => t.manifest.id !== ME).map((t) => ({
       id: t.manifest.id, name: t.manifest.name, open: t.open, actions: t.manifest.actions,
     }));
@@ -296,7 +308,8 @@ class RouterFolder {
   /** What a file on disk is, for the drop window: its type by content (FORMAT.md 5.3) and the tools that take it.
       The tools are read again at every look, so a tool added a moment ago is there. */
   async look(filePath) {
-    if (this.state !== 'ok') await this.connect();
+    if (this.state !== 'ok' || !await this._markerStillMine()) await this.connect();
+    const box = this.box;                              // the same one for the whole look: a tick may connect anew
     const name = path.basename(filePath);
     const out = { name, kind: 'file', size: 0, type: null, typeName: null, note: null, tools: [], folder: this.summary() };
     let real;
@@ -310,13 +323,14 @@ class RouterFolder {
     }
     let types = TF.TYPES;
     let tools = [];
-    if (this.box) {
+    if (this.state === 'busy') out.busy = true;        // the marker is held: the tools' own types cannot be read
+    if (box) {
       // A manifest held for a moment by another program ('not-complete') says nothing about the tool: read again
       // shortly, a few times; then say so – never a type list without that tool's own types, never "no tool".
       for (let i = 0; ; i += 1) {
         try {
-          types = await this.box.types();
-          tools = await this.tools();
+          types = await box.types();
+          tools = await this.tools(box);
           break;
         } catch (err) {
           this.lastError = String(err && err.message);
