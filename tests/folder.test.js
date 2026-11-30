@@ -9,7 +9,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { ROOT, SAMPLES, PYTHON, CHECKER, tempDir, sampleFolder, check } = require('./helpers');
 const adapter = require('../app/folder');
-const { TF, ME, RouterFolder, folderPath, manifest, loadFormat } = require('../app/toolbox');
+const { TF, ME, RouterFolder, folderPath, manifest, loadFormat, LOOK_TRIES } = require('../app/toolbox');
 
 const WINDOWS = process.platform === 'win32';
 const PLANNER = 'nl.fresing.house-planner';
@@ -265,7 +265,11 @@ test('links and junctions are never followed: not listed as tools or jobs, not d
   assert.deepEqual(await render.pending(), []);
   await render.clean(Date.parse('2027-06-01T00:00:00Z'));    // long after everything
   assert.equal(fs.readFileSync(path.join(outside, 'job', 'keep.txt'), 'utf8'), 'keep me', 'cleaning up never deletes through a link');
-  assert.equal(await render.remove(RENDER, linkedJob), false, 'a linked job folder is not removed');
+  // v0.2's remove() opens the job folder first (to delete job.json first): a link is no job folder, so there is
+  // nothing to remove – it says true and leaves the link and what it points to as they are
+  assert.equal(await render.remove(RENDER, linkedJob), true, 'a link is no job folder: nothing to remove');
+  assert.ok(fs.lstatSync(path.join(root, 'tools', RENDER, 'inbox', linkedJob)).isSymbolicLink() || WINDOWS, 'the link stays');
+  assert.ok(fs.existsSync(path.join(root, 'tools', RENDER, 'inbox', linkedJob)), 'the link stays');
   assert.ok(fs.existsSync(path.join(outside, 'job', 'keep.txt')));
   // a folder holding a link is deleted with the link, and what it points to stays
   const holder = path.join(root, 'tools', RENDER, 'inbox', '20261118-220000-bbbbbb');
@@ -343,17 +347,69 @@ test('a job the router sends, and the result that comes back to it, pass the che
   await r.close();
 });
 
-test('a folder of another version, or one that is not a Toolbox folder, is left alone', async () => {
-  const old = path.join(tempDir('old'), 'Toolbox');
-  fs.mkdirSync(old);
-  fs.writeFileSync(path.join(old, 'toolbox-folder.json'), '{"format": "toolbox-folder", "version": "0.1"}\n');
-  fs.mkdirSync(path.join(old, 'tools'));
-  const before = tree(old);
-  let s = await router(old).connect();
-  assert.deepEqual([s.state, s.version], ['other-version', '0.1']);
-  assert.deepEqual(tree(old), before);
-  assert.equal(fs.readFileSync(path.join(old, 'toolbox-folder.json'), 'utf8'), '{"format": "toolbox-folder", "version": "0.1"}\n');
+test('the marker: an older one is written again, a newer one is left alone, a folder of the user\'s own is left alone', async () => {
+  const marked = (version, extra = '') => {
+    const dir = path.join(tempDir('marker'), 'Toolbox');
+    fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'toolbox-folder.json'), `{"format": "toolbox-folder", "version": "${version}"${extra}}\n`);
+    return dir;
+  };
+  const markerOf = (dir) => fs.readFileSync(path.join(dir, 'toolbox-folder.json'), 'utf8');
+  // older: written again with 0.2 (FORMAT.md 2); a 0.1 tool's folder stays as it is, the 0.2 tools no longer read it
+  const old = marked('0.1');
+  fs.cpSync(path.join(SAMPLES, 'Toolbox', 'tools', RENDER), path.join(old, 'tools', RENDER), { recursive: true });
+  const oldManifest = path.join(old, 'tools', RENDER, 'toolbox.json');
+  fs.writeFileSync(oldManifest, fs.readFileSync(oldManifest, 'utf8').replace('"version": "0.2"', '"version": "0.1"'));
+  const oldBytes = fs.readFileSync(oldManifest);
+  let r = router(old);
+  let s = await r.connect();
+  assert.deepEqual([s.state, s.version], ['ok', null]);
+  assert.deepEqual(JSON.parse(markerOf(old)), { format: 'toolbox-folder', version: '0.2' });
+  assert.ok(fs.existsSync(path.join(old, 'tools', ME, 'toolbox.json')));
+  assert.deepEqual(fs.readFileSync(oldManifest), oldBytes, 'another tool\'s files are never touched');
+  assert.deepEqual(await r.tools(), [], 'a 0.1 tool is no tool for 0.2');
+  await r.close();
 
+  // newer: left byte for byte, the router writes nothing (this router needs an update); compared as numbers
+  for (const v of ['0.3', '0.10', '1.0', '12.0']) {
+    const dir = marked(v, ', "more": true');
+    const before = tree(dir);
+    const bytes = markerOf(dir);
+    r = router(dir);
+    s = await r.connect();
+    assert.deepEqual([s.state, s.version], ['newer', v], v);
+    assert.equal(markerOf(dir), bytes, v);
+    assert.deepEqual(tree(dir), before, v);
+    await r.tick();
+    assert.equal(markerOf(dir), bytes, `${v}: not written at a tick either`);
+    await r.close();
+  }
+
+  // broken, or not of this format: written new, as the format's ensure_folder() does
+  for (const text of ['{"format": "toolbox-folder"', '', '{"format": "other", "version": "0.1"}', '{"format": "toolbox-folder", "version": "0.2.1"}',
+    '{"format": "toolbox-folder", "version": "0.2", "extra": 1}']) {
+    const dir = path.join(tempDir('broken'), 'Toolbox');
+    fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'toolbox-folder.json'), text);
+    s = await router(dir).connect();
+    assert.equal(s.state, 'ok', text);
+    assert.deepEqual(JSON.parse(markerOf(dir)), { format: 'toolbox-folder', version: '0.2' }, text);
+  }
+
+  // this version: not written again
+  const same = marked('0.2');
+  const t0 = fs.statSync(path.join(same, 'toolbox-folder.json')).mtimeMs;
+  const sameBytes = markerOf(same);
+  assert.equal((await router(same).connect()).state, 'ok');
+  assert.equal(markerOf(same), sameBytes);
+  assert.equal(fs.statSync(path.join(same, 'toolbox-folder.json')).mtimeMs, t0);
+
+  // a marker that is a folder: not the Toolbox folder
+  const odd = path.join(tempDir('odd'), 'Toolbox');
+  fs.mkdirSync(path.join(odd, 'toolbox-folder.json'), { recursive: true });
+  assert.equal((await router(odd).connect()).state, 'not-toolbox');
+
+  // a folder of the user's own named Toolbox (files, no marker): left alone
   const other = path.join(tempDir('other'), 'Toolbox');
   fs.mkdirSync(other);
   fs.writeFileSync(path.join(other, 'my notes.txt'), 'not a toolbox');
@@ -373,6 +429,130 @@ test('a folder of another version, or one that is not a Toolbox folder, is left 
   const noParent = path.join(tempDir('noparent'), 'missing', 'Toolbox');
   assert.equal((await router(noParent).connect()).state, 'error');
   assert.equal(fs.existsSync(path.dirname(noParent)), false, 'only the Toolbox folder itself is made, never its parents');
+});
+
+/** Make reads of the files whose path ends in `tail` refused, as Windows refuses a read of a file another program
+    holds without sharing it: the first `skip` reads go through, the next `times` are refused. Returns the undo and
+    the count of refusals. */
+function refuseReads(tail, { skip = 0, times = Infinity } = {}) {
+  const real = fs.openAsBlob;
+  let seen = 0;
+  let refused = 0;
+  fs.openAsBlob = async (p, ...rest) => {
+    if (String(p).split(path.sep).join('/').endsWith(tail)) {
+      seen += 1;
+      if (seen > skip && refused < times) {
+        refused += 1;
+        const err = new Error(`EBUSY: resource busy or locked, open '${p}'`);
+        err.code = 'EBUSY';
+        throw err;
+      }
+    }
+    return real(p, ...rest);
+  };
+  return { undo: () => { fs.openAsBlob = real; }, count: () => refused };
+}
+
+test('a marker held by another program is read again shortly, never written over, never "not the Toolbox folder"', async () => {
+  const root = path.join(tempDir('heldmarker'), 'Toolbox');
+  fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
+  const marker = path.join(root, 'toolbox-folder.json');
+  fs.writeFileSync(marker, '{"format": "toolbox-folder", "version": "0.1"}\n');   // older: would be written again
+  const before = tree(root);
+  const changes = [];
+  const r = router(root, { onChange: (s) => changes.push(s.state) });
+  // held at the router's own look
+  let held = refuseReads('/toolbox-folder.json');
+  try {
+    const s = await r.connect();
+    assert.equal(s.state, 'busy');
+    assert.equal(fs.readFileSync(marker, 'utf8'), '{"format": "toolbox-folder", "version": "0.1"}\n', 'never written over for that');
+    assert.deepEqual(tree(root), before, 'nothing written');
+    await r.tick();
+    assert.equal(r.state, 'busy', 'still held: still trying');
+  } finally {
+    held.undo();
+  }
+  await r.tick();
+  assert.equal(r.state, 'ok', 'read again at the next tick');
+  assert.deepEqual(JSON.parse(fs.readFileSync(marker, 'utf8')), { format: 'toolbox-folder', version: '0.2' });
+  assert.deepEqual(changes, ['busy', 'ok'], 'the drop window is told of each change');
+  await r.close();
+
+  // held at the format's open() (the router's own look got through): open() throws not-complete, which the router
+  // takes as "try again", not as "not the Toolbox folder"
+  held = refuseReads('/toolbox-folder.json', { times: 1 });
+  try {
+    await assert.rejects(TF.open(adapter.directory(root), ME), (e) => e instanceof TF.TbError && e.code === 'not-complete');
+  } finally {
+    held.undo();
+  }
+  const r2 = router(root);
+  held = refuseReads('/toolbox-folder.json', { skip: 1, times: 1 });
+  try {
+    assert.equal((await r2.connect()).state, 'busy');
+    assert.equal(held.count(), 1);
+  } finally {
+    held.undo();
+  }
+  assert.equal((await r2.tick()).state, 'ok');
+  await r2.close();
+});
+
+test('a manifest held by another program: a drop reads it again and then says so; send() and sendReply() throw not-complete and write nothing', async () => {
+  const root = sampleFolder(true);
+  const r = router(root);
+  await r.connect();
+  const pause = LOOK_TRIES.pauseMs;
+  LOOK_TRIES.pauseMs = 5;
+  const step = path.join(FILES, 'sample-part.step');
+  let held = refuseReads(`/${RENDER}/toolbox.json`, { times: LOOK_TRIES.count - 1 });
+  try {
+    // held for a moment: read again, and the drop shows the tools as usual
+    let s = await r.look(step);
+    assert.equal(held.count(), LOOK_TRIES.count - 1);
+    assert.equal(s.busy, undefined);
+    assert.equal(s.typeName, 'STEP model');
+    assert.deepEqual(s.tools.map((t) => t.name), ['Fresing Render']);
+    held.undo();
+    // held for longer: no type and no "no tool" – a line that says to drop it again
+    held = refuseReads(`/${RENDER}/toolbox.json`);
+    s = await r.look(step);
+    assert.equal(s.busy, true);
+    assert.deepEqual([s.type, s.typeName, s.tools, s.size], [null, null, [], fs.statSync(step).size]);
+    assert.equal(r.state, 'ok', 'the folder itself is fine');
+
+    // the same refusal as the format's send() sees it through the adapter: not-complete, nothing written
+    const me = await open(root, ME);
+    const inbox = path.join(root, 'tools', RENDER, 'inbox');
+    const jobs = fs.readdirSync(inbox).sort();
+    await assert.rejects(me.send({ to: RENDER, action: 'import-step', files: [await file(step)] }),
+      (e) => e instanceof TF.TbError && e.code === 'not-complete');
+    assert.deepEqual(fs.readdirSync(inbox).sort(), jobs, 'nothing written');
+    held.undo();
+    const job = await me.send({ to: RENDER, action: 'import-step', files: [await file(step)] });
+    assert.ok(fs.existsSync(path.join(inbox, job, 'job.json')), 'sent when tried again');
+    assertChecked(root);
+
+    // a result coming back while the router's own manifest is held: sendReply() throws, nothing written
+    const render = await open(root, RENDER);
+    const bake = await me.send({ to: RENDER, action: 'bake-house', files: [await file(path.join(FILES, 'sample-house.hpscene'))], ret: 'take-result', title: 'Dropped on ToolBox' });
+    const taken = await render.take(sampleManifest(RENDER), bake);
+    const mine = path.join(root, 'tools', ME, 'inbox');
+    const before = fs.readdirSync(mine).sort();
+    held = refuseReads(`/${ME}/toolbox.json`);
+    await assert.rejects(render.sendReply(taken.job, [await file(path.join(FILES, 'sample-house.hpbake'))], 'Baked'),
+      (e) => e instanceof TF.TbError && e.code === 'not-complete');
+    assert.deepEqual(fs.readdirSync(mine).sort(), before, 'no reply written');
+    assert.equal(fs.existsSync(path.join(inbox, bake, 'status.json')) && JSON.parse(fs.readFileSync(path.join(inbox, bake, 'status.json'), 'utf8')).state === 'done', false, 'not done yet');
+    held.undo();
+    assert.ok(await render.sendReply(taken.job, [await file(path.join(FILES, 'sample-house.hpbake'))], 'Baked'), 'sent when tried again');
+    assertChecked(root);
+  } finally {
+    held.undo();
+    LOOK_TRIES.pauseMs = pause;
+    await r.close();
+  }
 });
 
 test('a Toolbox folder deleted while the router runs is made again at the next tick', async () => {

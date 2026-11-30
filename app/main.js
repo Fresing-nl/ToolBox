@@ -247,6 +247,11 @@ async function connectFolder() {
     // From a checkout Electron needs the app's folder; the installed app is the program alone.
     args: app.isPackaged ? [] : [app.getAppPath()],
     icon: path.join(ICONS, 'app_256px.png'),
+    // the folder's line in the drop window follows a change found at a tick (a held marker read again, say)
+    onChange: () => {
+      folderChanged();
+      writeStatus();
+    },
   });
   await state.folder.connect();
   state.folder.start();

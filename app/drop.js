@@ -32,7 +32,8 @@
     const el = $('folder');
     const f = folder;
     let text = '';
-    if (f && f.state === 'other-version') text = t('folder.other-version', { path: f.path, version: f.version || '?', mine: f.mine });
+    if (f && f.state === 'newer') text = t('folder.newer', { path: f.path, version: f.version || '?', mine: f.mine });
+    else if (f && f.state === 'busy') text = t('folder.busy', { path: f.path });
     else if (f && (f.state === 'not-toolbox' || f.state === 'not-a-folder')) text = t('folder.not-toolbox', { path: f.path });
     else if (f && f.state === 'error') text = t('folder.error', { path: f.path });
     el.textContent = text;
@@ -59,6 +60,10 @@
     }
     if (s.kind !== 'file') {
       $('type').textContent = t('drop.unreadable');
+      return;
+    }
+    if (s.busy) {
+      $('type').textContent = t('drop.busy');
       return;
     }
     if (s.typeName) $('type').textContent = t('drop.type', { type: s.typeName });

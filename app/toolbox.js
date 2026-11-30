@@ -12,6 +12,8 @@ const adapter = require('./folder');
 
 const ME = 'nl.fresing.toolbox';
 const ALIVE_EVERY_MS = 10 * 1000;      // FORMAT.md 6.4: at least every 10 seconds
+/** How often a drop reads the tools again when a manifest is held for a moment (then it says so) */
+const LOOK_TRIES = { count: 5, pauseMs: 200 };
 const VENDOR = path.join(__dirname, 'vendor', 'toolbox-format', 'toolbox-folder.js');
 
 /** The format's code, run as it is: it hangs ToolboxFolder on the object it is given as `window`. That object has
@@ -61,14 +63,50 @@ async function writeFile(dir, name, data) {
   }
 }
 
+const MARKER = 'toolbox-folder.json';
+
+/** "0.2" as [0, 2]; null when it is not such a version (as the format's Python reads it) */
+function versionOf(text) {
+  const m = typeof text === 'string' ? /^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$/.exec(text) : null;
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+const compare = (a, b) => (a[0] - b[0]) || (a[1] - b[1]);
+
+/** What toolbox-folder.json says, read as the format's ensure_folder() reads it: { state }, one of 'missing', 'ok'
+    (this version, whole), 'older' and 'broken' (both written again), 'newer' (with its version: left alone), 'busy'
+    (there, but cannot be read right now: never written over for that) or 'not-toolbox' (a folder or a link). */
+async function readMarker(root) {
+  let bytes;
+  try {
+    const f = await (await root.getFileHandle(MARKER)).getFile();
+    bytes = new Uint8Array(await f.arrayBuffer());
+  } catch (err) {
+    if (err && err.name === 'NotFoundError') return { state: 'missing' };          // not shown
+    if (err && err.name === 'TypeMismatchError') return { state: 'not-toolbox' };  // not shown
+    return { state: 'busy' };
+  }
+  let doc;
+  try {
+    doc = TF.parseJson(bytes);
+  } catch {
+    return { state: 'broken' };
+  }
+  const found = doc.format === 'toolbox-folder' ? versionOf(doc.version) : null;
+  if (!found) return { state: 'broken' };
+  const order = compare(found, versionOf(TF.VERSION));
+  if (order > 0) return { state: 'newer', version: doc.version };
+  if (order < 0) return { state: 'older', version: doc.version };
+  return { state: TF.docProblem(doc, 'folder') === null ? 'ok' : 'broken' };
+}
+
 class RouterFolder {
   /** opts: { path, appVersion, program, args, icon (a PNG file to show as the router's icon) } */
   constructor(opts) {
     this.opts = opts;
     this.path = opts.path || folderPath();
     this.box = null;
-    this.state = 'unknown';      // ok · connecting · other-version · not-toolbox · not-a-folder · error · gone
-    this.version = null;         // the version of a folder of another version
+    this.state = 'unknown';      // ok · connecting · newer · busy · not-toolbox · not-a-folder · error · gone
+    this.version = null;         // the version of a folder of a newer version
     this.pending = new Set();    // what could not be written yet: 'manifest', 'icon'
     this.lastError = null;       // for the log and the tests only
     this.timer = null;
@@ -87,6 +125,7 @@ class RouterFolder {
   }
 
   async _connect() {
+    const before = this.state;
     this.box = null;
     this.version = null;
     // 'connecting' until the router's own files are written: 'ok' means they are there (or will be at the next tick)
@@ -109,6 +148,9 @@ class RouterFolder {
       }
     }
     if (this.state === 'connecting') this.state = found;   // else a write found the folder gone meanwhile
+    if (this.state !== before && this.opts.onChange) {
+      try { this.opts.onChange(this.summary()); } catch { /* the window is gone: nothing to tell */ }
+    }
     return this.summary();
   }
 
@@ -121,31 +163,34 @@ class RouterFolder {
     const st = await fsp.stat(this.path);              // the Toolbox folder itself may be a link (moved elsewhere)
     if (!st.isDirectory()) return 'not-a-folder';
     const root = adapter.directory(this.path);
+    // The marker (FORMAT.md 2): an older one is written again with this version, a newer one is left as it is (this
+    // router needs an update), one that cannot be read right now is read again shortly – never written over for that.
+    const marker = await readMarker(root);
+    if (marker.state === 'busy' || marker.state === 'not-toolbox') return marker.state;
+    if (marker.state === 'newer') {
+      this.version = marker.version;
+      return 'newer';
+    }
+    if (marker.state === 'missing' && !await this._empty(root)) return 'not-toolbox';  // a folder of the user's own
+    if (marker.state !== 'ok') {
+      // missing (in an empty folder), older, broken or not of this format: a native tool writes it (FORMAT.md 2)
+      try {
+        await writeFile(root, MARKER, TF.toJson({ format: 'toolbox-folder', version: TF.VERSION }));
+      } catch (err) {
+        if (isRefusal(err)) return 'busy';
+        throw err;
+      }
+    }
     try {
       this.box = await TF.open(root, ME);
-      // tools/ that is a link (or a file) is not followed: the format's code then has no tools folder
-      return this.box.tools ? 'ok' : (this.box = null, 'not-toolbox');
     } catch (err) {
       if (!(err instanceof TF.TbError)) throw err;
-      if (err.code === 'version') {
-        this.version = await this._markerVersion();
-        return 'other-version';
-      }
-      if (err.code !== 'not-toolbox' || !await this._empty(root)) return 'not-toolbox';
+      // 'not-complete': held for a moment; 'version': another tool wrote the marker just now – look again shortly
+      if (err.code === 'not-complete' || err.code === 'version') return 'busy';
+      return 'not-toolbox';
     }
-    // A native tool makes the folder (FORMAT.md 2): here an empty folder, or one with only an empty tools/.
-    await writeFile(root, 'toolbox-folder.json', TF.toJson({ format: 'toolbox-folder', version: TF.VERSION }));
-    this.box = await TF.open(root, ME);
+    // tools/ that is a link (or a file) is not followed: the format's code then has no tools folder
     return this.box.tools ? 'ok' : (this.box = null, 'not-toolbox');
-  }
-
-  async _markerVersion() {
-    try {
-      const doc = JSON.parse(await fsp.readFile(path.join(this.path, 'toolbox-folder.json'), 'utf8'));
-      return typeof doc.version === 'string' ? doc.version.slice(0, 20) : null;
-    } catch {
-      return null;
-    }
   }
 
   async _empty(root) {
@@ -238,10 +283,11 @@ class RouterFolder {
     }
   }
 
-  /** The other tools of the folder, read fresh: [{ id, name, open, actions }] */
+  /** The other tools of the folder, read fresh: [{ id, name, open, actions }]. TbError 'not-complete' when a
+      manifest cannot be read right now (another program holds it): try again – the tool is there. */
   async tools() {
     if (!this.box) return [];
-    const all = await this.box.all();
+    const all = await this.box.all(true);
     return all.filter((t) => t.manifest.id !== ME).map((t) => ({
       id: t.manifest.id, name: t.manifest.name, open: t.open, actions: t.manifest.actions,
     }));
@@ -264,18 +310,36 @@ class RouterFolder {
     }
     let types = TF.TYPES;
     let tools = [];
-    try {
-      if (this.box) {
-        types = await this.box.types();
-        tools = await this.tools();
+    if (this.box) {
+      // A manifest held for a moment by another program ('not-complete') says nothing about the tool: read again
+      // shortly, a few times; then say so – never a type list without that tool's own types, never "no tool".
+      for (let i = 0; ; i += 1) {
+        try {
+          types = await this.box.types();
+          tools = await this.tools();
+          break;
+        } catch (err) {
+          this.lastError = String(err && err.message);
+          if (!(err instanceof TF.TbError && err.code === 'not-complete')) {
+            types = TF.TYPES;
+            tools = [];
+            break;
+          }
+          if (i + 1 >= LOOK_TRIES.count) {
+            out.busy = true;
+            types = TF.TYPES;
+            tools = [];
+            break;
+          }
+          await new Promise((ok) => setTimeout(ok, LOOK_TRIES.pauseMs));
+        }
       }
-    } catch (err) {
-      this.lastError = String(err && err.message);
     }
     let found;
     try {
       const file = await adapter.fileAt(real).getFile();
       out.size = file.size;
+      if (out.busy) return out;                       // the type could be one of the tool's own: not said yet
       found = await TF.detectType(file, types, name);
     } catch (err) {
       return Object.assign(out, { kind: 'unreadable' });
@@ -295,4 +359,4 @@ class RouterFolder {
   }
 }
 
-module.exports = { TF, ME, folderPath, manifest, RouterFolder, loadFormat };
+module.exports = { TF, ME, folderPath, manifest, RouterFolder, loadFormat, readMarker, LOOK_TRIES };

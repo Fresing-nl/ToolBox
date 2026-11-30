@@ -163,19 +163,33 @@ test('a chosen or dropped file shows its type by content and the tools that take
   }
 });
 
-test('a Toolbox folder of another version is left alone, and the drop window says so in one line', async () => {
-  const folder = path.join(tempDir('old'), 'Toolbox');
+test('a Toolbox folder of a newer version is left alone and the drop window says so; an older one is marked anew', async () => {
+  const folder = path.join(tempDir('newer'), 'Toolbox');
   fs.mkdirSync(path.join(folder, 'tools'), { recursive: true });
-  const marker = '{"format": "toolbox-folder", "version": "0.1"}\n';
+  const marker = '{"format": "toolbox-folder", "version": "0.3"}\n';
   fs.writeFileSync(path.join(folder, 'toolbox-folder.json'), marker);
-  const app = await launch({ data: dataDir('old'), folder });
+  let app = await launch({ data: dataDir('newer'), folder });
   try {
     const page = await dropWindow(app);
-    const line = fill('folder.other-version', { path: folder, version: '0.1', mine: '0.2' });
+    const line = fill('folder.newer', { path: folder, version: '0.3', mine: '0.2' });
     await waitFor(async () => (await page.textContent('#folder')) === line, 'the folder line');
     assert.equal(await page.isVisible('#folder'), true);
     assert.equal(fs.readFileSync(path.join(folder, 'toolbox-folder.json'), 'utf8'), marker);
     assert.deepEqual(fs.readdirSync(path.join(folder, 'tools')), []);
+  } finally {
+    await closeApp(app);
+  }
+  // an older one (the trial's 0.1 folder): written again as 0.2, no line, the router's files there
+  const old = path.join(tempDir('old'), 'Toolbox');
+  fs.mkdirSync(path.join(old, 'tools'), { recursive: true });
+  fs.writeFileSync(path.join(old, 'toolbox-folder.json'), '{"format": "toolbox-folder", "version": "0.1"}\n');
+  app = await launch({ data: dataDir('old'), folder: old });
+  try {
+    const page = await dropWindow(app);
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.folder && globalThis.toolbox.state.folder.state === 'ok'), 'the folder ok');
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(old, 'toolbox-folder.json'), 'utf8')), { format: 'toolbox-folder', version: '0.2' });
+    assert.ok(fs.existsSync(path.join(old, 'tools', 'nl.fresing.toolbox', 'toolbox.json')));
+    assert.equal(await page.isVisible('#folder'), false, 'no folder line');
   } finally {
     await closeApp(app);
   }
