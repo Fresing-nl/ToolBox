@@ -22,8 +22,8 @@ branch from `task/0005-router-folder`, touching different files. Otherwise one r
 | --- | --- | --- | --- | --- |
 | 0003 | Plan step B: [docs/step-b-router.md](docs/step-b-router.md), with the owner's six answers | done (18 Nov 2026) | lead | – |
 | 0004 | [The router's skeleton: tray app, drop window, installer, tests](tasks/0004-router-skeleton.md) | done – the owner's test on his PC passed (21 Nov 2026); three small findings → 0008 | worker · Opus · High | `task/0004-router-skeleton` |
-| 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **running** (continued 30 Nov 2026 after the `v0.2` tag, `7aa705c`): copy from the tag, the marker rule, `not-complete` = try again, merge, release 0.2.0 | worker · Opus · High | `task/0005-router-folder` |
-| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **done on its branch, approved by the lead – WAITING FOR `v0.2`** (29 Nov 2026): green on GitHub (Linux; Windows against the installed app, the registry's "Open with" list); Windows-only code reviewed by a helper (12 findings, fixed or listed in the report). After 0005 is merged: merge `main` into it, test, merge, release 0.3.0, owner's test (steps in the report) | worker · Opus · High | `task/0006-popup-and-routes` |
+| 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **done** (30 Nov 2026) – copied from tag `v0.2` (`7aa705c`), the marker rule and "try again" added, reviewed by a helper (8 points, fixed or listed); green on GitHub (Linux, Windows); merged into `main`; draft release 0.2.0 started. **Owner: test 0.2.0 on his PC** (steps in the task file's report) | worker · Opus · High | `task/0005-router-folder` |
+| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **open – can continue** (0005 merged 30 Nov 2026): merge `main` into it, test, merge, release 0.3.0, owner's test (steps in its report). From 0005: its `RouterFolder.send()` must take `not-complete` as "try again", and `drop.js` names the old state `other-version` (now `newer` and `busy`) | worker · Opus · High | `task/0006-popup-and-routes` |
 | 0012 | [Installer and first start: uninstaller closes the app and removes its tool folder, Fresing pictures, a pinning guide with pictures](tasks/0012-installer-and-first-start.md) | **done on its branch, approved by the lead – WAITING FOR `v0.2`** (29 Nov 2026, `2c07af8`, green on GitHub Linux + Windows; Windows code reviewed by a helper chat). Merge order: 0005, 0006, 0012; then the owner's steps in the task file. Found: NSIS `RMDir /r` follows junctions (fixed; for "Things learned") | worker · Opus · Medium | `task/0012-installer-and-first-start` |
 | 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
 
@@ -46,7 +46,7 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 ## Waiting for the owner
 
-- Say "continue task 0005" in a worker chat (`v0.2` is tagged); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report). Then 0006 is merged and 0.3.0 released (its steps in its report), then 0012.
+- Test ToolBox 0.2.0 on his PC (task 0005, steps in its report; the draft release "Fresing ToolBox 0.2.0"). Then say "continue task 0006" in a worker chat; then 0012.
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
 
@@ -57,6 +57,7 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 | When | What | Where |
 | --- | --- | --- |
+| 30 Nov 2026 | Task 0005: the Toolbox folder in the router on format `v0.2` (adapter, its manifest, the list of tools, the marker rule) merged; draft release 0.2.0 | `smholte/ToolBox` |
 | 30 Nov 2026 | Task 0011: format 0.2 merged (pull request #2) and tagged `v0.2` = `7aa705c` by the owner; both neighbour leads told | `smholte/toolbox-format` |
 | 21 Nov 2026 | Task 0004: the router's skeleton, installer 0.1.0 (draft release), icon A9; the owner's test on his PC passed | `smholte/ToolBox` |
 | 20 Nov 2026 | Task 0010: Windows checks script, run by the owner; results in `toolbox-format/CLAUDE.md` | `smholte/toolbox-format` |
