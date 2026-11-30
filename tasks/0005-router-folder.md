@@ -1,6 +1,6 @@
 # 0005 – The folder: adapter for the format's code, the router's own manifest, the list of tools
 
-**Who:** worker · **Status:** waiting for `v0.2` (everything else done, branch pushed) · **Lane:** Router
+**Who:** worker · **Status:** done (30 Nov 2026, after the `v0.2` tag) · **Lane:** Router
 **Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0005-router-folder`
 **Started by:** lead, 21 Nov 2026 · **Model:** Opus · effort High · **Environment:** add `smholte/toolbox-format`
 (read only) · **Merge:** worker merges after a green GitHub run – **but only once the owner has tagged `v0.2`**
@@ -61,11 +61,11 @@ handed over yet (0006, 0007), but jobs written through the router's folder code 
 
 ## Done when
 
-- [ ] The format's web code is copied unchanged from tag `v0.2`, with licence and source
+- [x] The format's web code is copied unchanged from tag `v0.2`, with licence and source
 - [x] The folder is made when missing; the router's manifest and `alive.json` are there and pass the checker
 - [x] A dropped file shows its type and the tools that take it
 - [x] The format's samples are read and every job the router writes passes the format's checker (plan, 0005)
-- [ ] Tests added; all tests pass, also on GitHub (Linux and Windows)
+- [x] Tests added; all tests pass, also on GitHub (Linux and Windows)
 - [x] The adapter reviewed by a helper that did not write it
 - [x] Steps for the owner to test on his PC, click by click
 - [x] Report below filled in
@@ -95,7 +95,42 @@ Format 0.2 changed in its round 3 after this branch was built (task 0011, "Round
 
 ## Report (filled in by the chat that did the task)
 
-**Chat / date:** worker chat (Claude Code on the web), 21 Nov 2026. Branch `task/0005-router-folder`.
+**Continuation after the tag (worker chat, Claude Code on the web, 30 Nov 2026):**
+
+- **Copied from tag `v0.2`** (`7aa705c`): the format's `toolbox-folder.js`, the samples and the Python checker
+  (`node tools/copy-format.js <checkout at v0.2> v0.2`); all three `SOURCE.md` name `7aa705c`.
+- **The marker** (`app/toolbox.js`, read as the format's Python `ensure_folder()` reads it): an **older**
+  `toolbox-folder.json` is written again as 0.2 (other tools' folders are not touched); a **newer** one (compared as
+  numbers: `0.10` is newer than `0.2`) is left byte for byte and the drop window says *"… is of toolbox format 0.3,
+  newer than this ToolBox (0.2). Update Fresing ToolBox to work with the other tools."*; a broken one, one not of
+  this format, or one over 1 MiB is written new; one that **cannot be read right now** is never written over – the
+  state is `busy`, the window says *"Another program is using the Toolbox folder … right now. ToolBox tries again in
+  a moment."*, and the next tick (10 s) or the next drop reads it again. The marker is read again at every tick and
+  every drop, so a folder another tool moves to a newer version while the router runs is seen.
+  **Kept stricter than FORMAT.md 2 on purpose:** a missing marker in a folder that holds files is left alone (it may be
+  the user's own folder named Toolbox); only an empty folder (or one with an empty `tools/`, or only a crash's half
+  write) is made the Toolbox folder.
+- **"Try again", not a verdict:** `not-complete` from `open()` → `busy` (never "not the Toolbox folder"). A drop
+  reads the tools with `all(true)` / `types()`; a manifest held for a moment is read again (5 × 200 ms); held longer,
+  the window says *"Another program is using a tool's file in the Toolbox folder right now. Drop the file again in a
+  moment."* – no type (it could be the tool's own) and never "no tool takes it". The router sends nothing yet
+  (0006, 0007); tests show that `send()` and `sendReply()` through the adapter throw `not-complete` with nothing
+  written when a manifest is held, and work when tried again.
+- **`job.json` first:** the router deletes job folders only through the format's `remove()` / `clean()`, which now
+  do it. One test changed with v0.2: `remove()` of a link in place of a job folder now says `true` (no job folder
+  there) instead of `false`; the link and what it points to stay, as before.
+- **Independent review** of this round by a helper that did not write it: 8 points. Fixed, each with a test: a
+  folder moved to a newer version while the router runs was not seen (bug); a drop while the marker was held showed
+  a type from the built-in types only; a tick could swap the folder in the middle of a drop; a crash's half write of
+  the marker made an empty folder "not empty" for good; a huge marker was read whole; the window was not told of a
+  new newer version; a refused marker write had no test. Listed, not changed: an error that lasts (no permission)
+  shows "tries again" for ever – the same as the format's Python.
+- Texts: `folder.newer`, `folder.busy`, `drop.busy` new; `folder.other-version` gone. README and `CLAUDE.md`
+  section 8 follow.
+- **Tested:** here (Linux container, Node 22, Electron 45.2.3, Python 3.13): `xvfb-run -a npm test` – 50 pass,
+  2 skipped (Windows only); icons up to date. GitHub (Linux and Windows): see the last line of this report.
+
+**Chat / date (first part):** worker chat (Claude Code on the web), 21 Nov 2026. Branch `task/0005-router-folder`.
 **State: WAITING FOR `v0.2`.** Everything is done and green on GitHub (Linux and Windows), built on the newest
 commit of `task/0011-format-0.2` (`8cd350b`). Not merged: the owner has not tagged `v0.2` yet. When he has, a chat
 says "continue task 0005": copy again from the tag (`node tools/copy-format.js <checkout at v0.2> v0.2`), run the
@@ -180,7 +215,9 @@ tests, merge into `main`, start the release workflow, and the owner tests (steps
 
 **Open points / follow-up tasks:**
 
-1. **Waiting for `v0.2`** (above). Then: copy from the tag, test, merge, release workflow, owner's test.
+1. ~~Waiting for `v0.2`~~ – done 30 Nov 2026 (above). **For 0006's merge:** its `RouterFolder.send()` must take
+   `not-complete` as "try again" (as `look()` does here), and its `drop.js` still names the old state
+   `other-version` (now `newer` and `busy`).
 2. **For the Format lane (lead):** (a) a browser's `getFileHandle(name, {create: true})` makes an **empty
    `job.json` at once**; a native receiver that looks at that moment refuses the job as `bad-job`, while section 2
    says an empty file is "not there yet" – in `take()` of both reference codes an empty or half `job.json` is
@@ -189,7 +226,7 @@ tests, merge into `main`, start the release workflow, and the owner tests (steps
    that cannot be read for a moment can give `wrong-type` for good instead of "not complete". (c) `open()` reports a
    `toolbox-folder.json` that cannot be read for a moment as "not the Toolbox folder". (d) FORMAT.md 2 says a native
    tool that finds another version writes the marker again with its own; this task said leave it alone, and the
-   router does – the lead decides which stays. (e) "Things learned" could add: on NTFS, Node's writes and deletes are
+   router does – the lead decides which stays. *(All of (a)–(f) went into format 0.2 round 3.)* (e) "Things learned" could add: on NTFS, Node's writes and deletes are
    not refused by a reader (measured above); refusals come from Python and .NET writers. (f) 7.4 could say "delete
    `job.json` first" (the review's point 12).
 3. **For 0007:** the router takes a job the web page's way (no exclusive create, no `.taking-up` lock), which is
@@ -197,8 +234,8 @@ tests, merge into `main`, start the release workflow, and the owner tests (steps
    native way.
 4. **For 0008:** uninstalling should remove the router's tool folder `Toolbox\tools\nl.fresing.toolbox` (FORMAT.md 2);
    the uninstaller does not yet. The install test checks only that the shared folder stays.
-5. **The owner's PC has a 0.1 Toolbox folder** from the trial (TASKS.md): ToolBox 0.2.0 will leave it alone and say
-   so – step 4 below shows what to do.
+5. **The owner's PC has a 0.1 Toolbox folder** from the trial (TASKS.md): ToolBox 0.2.0 now marks it as 0.2 itself
+   (the format's rule since round 3). The trial page and stand-in of 0.1 then no longer read it – expected.
 6. A file link in a job is tested on Linux only (Windows lets a program make a file link only in Developer Mode);
    junctions are tested on both.
 
@@ -209,9 +246,9 @@ tests, merge into `main`, start the release workflow, and the owner tests (steps
 2. Open it → **"Windows protected your PC"** → **More info** → **Run anyway** → **Next** → **Install** → leave **Run
    Fresing ToolBox** ticked → **Finish**. It installs over 0.1.0; nothing to uninstall first.
 3. The drop window opens. Right-click the **Ft** icon → **About Fresing ToolBox**: "Fresing ToolBox 0.2.0".
-4. **If the drop window shows a yellow line** "The Toolbox folder C:\Users\<you>\Toolbox is of toolbox format 0.1 …"
-   (from the trial): that is expected. Right-click the icon → **Quit**. In File Explorer go to `C:\Users\<you>`,
-   rename the folder **Toolbox** to **Toolbox-0.1**. Start **Fresing ToolBox** from the Start menu: no yellow line.
+4. **No yellow line** should show under the drop area. If the trial left a 0.1 Toolbox folder on your PC, ToolBox
+   has now marked it as 0.2 itself (that is the format's rule). If a yellow line says *"… newer than this ToolBox …
+   Update Fresing ToolBox"* or *"Another program is using the Toolbox folder …"*, tell the lead the exact text.
 5. **Where the folder is:** File Explorer → type `%USERPROFILE%\Toolbox` in the address bar → Enter. You should see
    `toolbox-folder.json` and `tools`; in `tools\nl.fresing.toolbox`: `toolbox.json`, `alive.json`, `icon.png`, `inbox`.
 6. **Three files:** drop on the drop window (or click it and choose):
