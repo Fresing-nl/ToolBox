@@ -10,22 +10,43 @@ waiting (for what) · running · done.
 | 0001 | [Independent review of toolbox format v0.1](tasks/0001-independent-review-of-the-format.md) | done – 22 fixes as v0.1.1 ([pull request #1](https://github.com/smholte/toolbox-format/pull/1), merged by the lead 20 Nov 2026 as `cc0356c`, tagged `v0.1.1` by the owner the same evening); 29 rule findings → 0011 | worker · Opus · High | `task/0001-independent-review` |
 | 0002 | Trial on the owner's PC – **done by the owner, 18 Nov 2026, Edge 157 on Windows, real folder**: round trip works (small and 100 MB: written in 0.5 s, back in 13 s with an 8 s stand-in bake); after a restart Edge keeps the folder but asks one click ("Allow again"), and after "Allow on every visit" asks nothing. Left: the same once in Chrome; the stand-in's "slowed down" line also fires for its own bake (a wrong message in `trial/`, for task 0001) | done, two small points left | owner + lead | – |
 | 0010 | [Windows checks on the owner's PC (file names, long paths)](tasks/0010-windows-checks-on-the-owners-pc.md) | done – owner's output 20 Nov 2026, merged | worker · Sonnet · Medium, then owner | `task/0010-windows-checks` |
-| 0011 | [Format 0.2: the rule problems the review found (P1–P29) and the neighbours' findings (P30–P32)](tasks/0011-format-0.2.md) | P1–P32 approved by the lead 21 Nov 2026; round 2 (W3 refused status write, `pytest` on Windows, Python 3.13 text) **done 21 Nov 2026**, GitHub green on Linux and Windows – **waiting for the lead's review**, then both neighbour leads | worker · Opus · High; round 2 Opus · Medium | `task/0011-format-0.2` |
+| 0011 | [Format 0.2: the rule problems the review found (P1–P29) and the neighbours' findings (P30–P32)](tasks/0011-format-0.2.md) | **done** – OKs from House Planner (29 Nov) and Fresing Render (30 Nov, its task 0418); merged as pull request #2 and **tagged `v0.2` = `7aa705c` by the owner, 30 Nov 2026**. Neighbours told (House Planner pin task 0052, Fresing Render re-pin 0437) | worker · Opus · High; round 2 Opus · Medium; round 3 Opus · High | `task/0011-format-0.2` |
+| 0.3 | Wishes for format 0.3 (no task yet): Fresing Render – wording in 6.4 (`alive.json` never decides a job ended or was left; only the status), the 5-minute wait after a restart, a built-in type for its 3D page; 0013 – name `showDirectoryPicker({ id: 'toolbox' })` in section 9; the Fresing Viewer's list from its study 0269 (IGES, 3MF, video, HTML) | collecting – a task when 0269 sends its list | – | – |
 
 ## Lane: Router (`smholte/ToolBox`)
+
+On 29 Nov 2026 the owner allowed more than one worker at a time: 0006 and 0012 run side by side, each on its own
+branch from `task/0005-router-folder`, touching different files. Otherwise one running task per lane still holds.
 
 | No. | Title | Status | Who · model · effort | Branch |
 | --- | --- | --- | --- | --- |
 | 0003 | Plan step B: [docs/step-b-router.md](docs/step-b-router.md), with the owner's six answers | done (18 Nov 2026) | lead | – |
 | 0004 | [The router's skeleton: tray app, drop window, installer, tests](tasks/0004-router-skeleton.md) | done – the owner's test on his PC passed (21 Nov 2026); three small findings → 0008 | worker · Opus · High | `task/0004-router-skeleton` |
-| 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | running (21 Nov 2026; merge only after `v0.2` is tagged) | worker · Opus · High | `task/0005-router-folder` |
-| 0006–0009 | The popup and routes · jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
+| 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **running** (continued 30 Nov 2026 after the `v0.2` tag, `7aa705c`): copy from the tag, the marker rule, `not-complete` = try again, merge, release 0.2.0 | worker · Opus · High | `task/0005-router-folder` |
+| 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **done on its branch, approved by the lead – WAITING FOR `v0.2`** (29 Nov 2026): green on GitHub (Linux; Windows against the installed app, the registry's "Open with" list); Windows-only code reviewed by a helper (12 findings, fixed or listed in the report). After 0005 is merged: merge `main` into it, test, merge, release 0.3.0, owner's test (steps in the report) | worker · Opus · High | `task/0006-popup-and-routes` |
+| 0012 | [Installer and first start: uninstaller closes the app and removes its tool folder, Fresing pictures, a pinning guide with pictures](tasks/0012-installer-and-first-start.md) | **done on its branch, approved by the lead – WAITING FOR `v0.2`** (29 Nov 2026, `2c07af8`, green on GitHub Linux + Windows; Windows code reviewed by a helper chat). Merge order: 0005, 0006, 0012; then the owner's steps in the task file. Found: NSIS `RMDir /r` follows junctions (fixed; for "Things learned") | worker · Opus · Medium | `task/0012-installer-and-first-start` |
+| 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
 
 ## Lane: Window (`smholte/ToolBox`)
 
-Nothing yet; after the router.
+Step A is for **Fresing internally first, built so it can grow later** into a window for Fresing's customers (owner,
+29 Nov 2026).
+
+| No. | Title | Status | Who · model · effort | Branch |
+| --- | --- | --- | --- | --- |
+| 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **done** – approved and merged by the lead 29 Nov 2026; start at `docs/step-a/README.md`. Five questions to the owner; brand needs to the Fresing lead | worker · Opus · High | `task/0013-step-a-design-study` |
+| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | waiting – for 0006 and 0012 merged (same `main.js`, `package.json`) | worker · Opus · High | `task/0014-window-and-profile` |
+| 0015 | [A2: the Toolbox folder for web tools](tasks/0015-window-toolbox-folder.md) | waiting – for 0014 | worker · Opus · High | `task/0015-window-toolbox-folder` |
+| 0016 | [A3: drops and handing over](tasks/0016-window-drops.md) | waiting – for 0015 | worker · Opus · Medium | `task/0016-window-drops` |
+| 0017 | [A4: jobs, programs and documents](tasks/0017-window-jobs-and-programs.md) | waiting – for 0016 and 0007 | worker · Opus · Medium | `task/0017-window-jobs-and-programs` |
+| 0018 | [A5: review and the owner's test](tasks/0018-window-review-and-owner-test.md) | waiting – for 0017 | worker · Opus · High, then owner | `task/0018-window-review` |
+| A6 | Two tools side by side (owner, 30 Nov 2026: later, after he has used the window) | not written yet | – | – |
+
+The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` and inside each task file.
 
 ## Waiting for the owner
+
+- Say "continue task 0005" in a worker chat (`v0.2` is tagged); then test ToolBox 0.2.0 on his PC (task 0005, steps in its report). Then 0006 is merged and 0.3.0 released (its steps in its report), then 0012.
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
 
@@ -36,6 +57,7 @@ Nothing yet; after the router.
 
 | When | What | Where |
 | --- | --- | --- |
+| 30 Nov 2026 | Task 0011: format 0.2 merged (pull request #2) and tagged `v0.2` = `7aa705c` by the owner; both neighbour leads told | `smholte/toolbox-format` |
 | 21 Nov 2026 | Task 0004: the router's skeleton, installer 0.1.0 (draft release), icon A9; the owner's test on his PC passed | `smholte/ToolBox` |
 | 20 Nov 2026 | Task 0010: Windows checks script, run by the owner; results in `toolbox-format/CLAUDE.md` | `smholte/toolbox-format` |
 | 18 Nov 2026 | Toolbox format 0.1 written, reviewed by the leads of House Planner and Fresing Render, tagged `v0.1` (before these rules, by the planning chat) | `smholte/toolbox-format`, FORMAT.md section 13 |

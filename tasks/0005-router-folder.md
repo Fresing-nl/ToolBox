@@ -79,6 +79,20 @@ the lead.
 
 ---
 
+## Continuation after the `v0.2` tag (lead, 29 Nov 2026)
+
+Format 0.2 changed in its round 3 after this branch was built (task 0011, "Round 3", and `CHANGELOG.md` points
+12–16). When continuing:
+
+1. Copy from the tag `v0.2` (**= `7aa705c`**, tagged by the owner 30 Nov 2026; not the branch), update `SOURCE.md`, run the tests.
+2. **The marker** (0011 round 3 point 3): rewrite only an **older** `toolbox-folder.json`; a **newer** one is left
+   alone and the drop window says this router needs an update; one that cannot be read right now is read again
+   shortly, never written over. The owner's steps change with it.
+3. **"Try again", not a verdict:** `open()` and `send()` / `sendReply()` may now throw `not-complete` when a marker
+   or a manifest is held for a moment. The router treats that as "try again shortly", never as "not the Toolbox
+   folder" or "cannot be sent". A test for each.
+4. A job folder is deleted `job.json` first, if the router deletes any itself.
+
 ## Report (filled in by the chat that did the task)
 
 **Chat / date:** worker chat (Claude Code on the web), 21 Nov 2026. Branch `task/0005-router-folder`.
