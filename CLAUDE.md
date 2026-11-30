@@ -195,12 +195,13 @@ python3 tools/make_icons.py --check       # icons up to date
 - `tests/folder.test.js` – the Toolbox folder, plain Node (no Electron): the adapter under the format's code against
   the format's samples (every sample and damaged copies get the type the format's Python gives them), jobs and
   statuses written through it checked by the format's checker (`tests/format-checker/check.py`), links/junctions
-  never followed, the router's folder (made, marked, left alone when of another version), a dropped file's type and
-  tools; on Windows also a file held open by another program (PowerShell) while the router writes over it.
+  never followed, the router's folder (made; an older marker written again, a newer one left alone, a held one read
+  again – never written over), a held manifest at a drop and at `send()` (try again, not a verdict), a dropped file's
+  type and tools; on Windows also a file held open by another program (PowerShell) while the router writes over it.
 - `tests/app.test.js` – the app started through Playwright: tray menu, drop window (a dropped or chosen file's name,
   size, type and the tools that take it – chosen through the window's file input, which has real paths), the
-  Toolbox folder made at start and checked, a folder of another version left alone, one instance, Start with
-  Windows off and still off after a restart, the language setting, Quit.
+  Toolbox folder made at start and checked, a folder of a newer version left alone and an older one marked anew, one
+  instance, Start with Windows off and still off after a restart, the language setting, Quit.
 - `tests/windows/install-test.ps1` – GitHub's Windows machine only: builds the installer, installs it without
   questions, checks the files, Start-menu entry and autostart entry, starts the app as at login (the real
   `%USERPROFILE%\Toolbox` is made and passes the format's checker), starts it twice,
