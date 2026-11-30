@@ -1,9 +1,9 @@
 # 0006 – The popup and routes: Open with, Always use, Add a route
 
-**Who:** worker · **Status:** done on its branch – waiting for `v0.2` · **Lane:** Router
+**Who:** worker · **Status:** open – can continue (0005 merged 30 Nov 2026) · **Lane:** Router
 **Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0006-popup-and-routes`, **made from
 `task/0005-router-folder`** (not from `main`: 0005 waits for the format's `v0.2` tag)
-**Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · High · **Merge:** worker stops at a pushed branch (see "Merge")
+**Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · High; the continuation (merge `main` in, release 0.3.0) Opus · Medium · **Merge:** worker stops at a pushed branch (see "Merge")
 
 ## Goal
 
