@@ -1,6 +1,6 @@
 # 0006 – The popup and routes: Open with, Always use, Add a route
 
-**Who:** worker · **Status:** open – can continue (0005 merged 30 Nov 2026) · **Lane:** Router
+**Who:** worker · **Status:** done (30 Nov 2026) · **Lane:** Router
 **Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0006-popup-and-routes`, **made from
 `task/0005-router-folder`** (not from `main`: 0005 waits for the format's `v0.2` tag)
 **Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · High; the continuation (merge `main` in, release 0.3.0) Opus · Medium · **Merge:** worker stops at a pushed branch (see "Merge")
@@ -78,14 +78,14 @@ for STEP models". He picks one and the file opens there. Next time it opens at o
 
 ## Done when
 
-- [ ] A dropped `.step` offers Fresing Render (when its manifest is in the folder) and a program route such as
+- [x] A dropped `.step` offers Fresing Render (when its manifest is in the folder) and a program route such as
       Inventor, and opens in the one picked; "Always use" opens it at once next time – shown on GitHub's Windows
       machine against the installed app.
-- [ ] Tests added; all tests pass, also on GitHub (Linux and Windows)
-- [ ] Windows-only code reviewed by a chat that did not write it
-- [ ] Steps for the owner to test on his PC, click by click (in the report; he runs them after 0005 and this task are
+- [x] Tests added; all tests pass, also on GitHub (Linux and Windows)
+- [x] Windows-only code reviewed by a chat that did not write it
+- [x] Steps for the owner to test on his PC, click by click (in the report; he runs them after 0005 and this task are
       merged and released)
-- [ ] Report below filled in
+- [x] Report below filled in
 
 ## Merge
 
@@ -247,3 +247,31 @@ against the installed app); not merged, as the Merge section says.
 round 3 lets `send()` throw `not-complete` when a manifest is held for a moment – the hand-over to a tool then says
 "try again" (and tries once more), never "cannot be sent" (task 0005, "Continuation"). Open points 2–5 go to 0007 and
 0008 as written; point 3 (a network-drive route that does not answer) is 0008's.
+
+## Continuation (30 Nov 2026, worker chat, Claude Code on the web)
+
+**What changed:** `main` (0005 on format `v0.2`, 0.2.0) merged into the branch; two text conflicts (README, CLAUDE.md)
+settled by keeping both sides. `drop.js` already uses 0005's states `newer` / `busy` (the merge took them; no
+`other-version` is left). New for format 0.2's "try again":
+
+- **Handing a file to a tool** (`RouterFolder.send()`): a manifest held for a moment by another program
+  (`not-complete`) is read again, up to 5 times 200 ms (the same `LOOK_TRIES` as a drop). Still held: the drop
+  window says *"Another program is using the Toolbox folder just now. Wait a moment, then click Change and Open
+  again."* – never "not found" or "could not be sent", and the default route is left as it was.
+- **The popup's tools** (`toolsAgain()`, used for Open, Change, Add a route and Routes…) are read the same way, so a
+  tool whose manifest is held for a moment is not shown as "not found".
+- Test: `tests/folder.test.js` "the router hands a file to a tool while its manifest is held" (held 4 times: sent;
+  held for longer: `not-complete`, nothing written, tools `null`).
+
+**Tested:** here (Linux, Xvfb) `xvfb-run -a npm test` 64 pass, 4 skipped (Windows only), 0 fail – 4 of 5 runs; the
+first run had one failure whose name was cut off in the output and did not come back in 4 more runs (flaky, not
+found). Icons up to date. **GitHub: green at `28e10e6`** (run 46370335750: Linux, and Windows with `app.test.js`
+against the installed app, the registry's "Open with" list and the awkward path – 3.5 min). Merged into `main`;
+release workflow started for **0.3.0** (draft release "Fresing ToolBox 0.3.0").
+
+**Left open:** the drop window's "try again" line itself is only checked by `texts.test.js` (key used), not shown in
+an app test – the retry under it is tested in plain Node. Open points 2–7 above stand. **Next in the lane: 0012**
+(merge `main` into it; it adds lines to `main.js` and `en.json` next to this task's).
+
+**For the owner:** the steps above, with the draft release **"Fresing ToolBox 0.3.0"**: open it on
+github.com/smholte/ToolBox → **Releases**, download **Fresing-ToolBox-Setup-0.3.0.exe** under **Assets**, then step 1.
