@@ -306,9 +306,10 @@ function saveSettings() {
   writeStatus();
 }
 
-async function freshTools() {
+async function freshTools(orBusy = false) {
   try {
-    return state.folder ? await state.folder.tools() : [];
+    const tools = state.folder ? await state.folder.toolsAgain() : [];
+    return tools || (orBusy ? null : []);       // null: a manifest held for longer than a moment (try again)
   } catch {
     return [];
   }
@@ -369,7 +370,13 @@ async function handOver(cur, choice, via) {
 async function openChosen({ file, key, always, change }) {
   const cur = currentFile(file);
   if (!cur || typeof key !== 'string') return null;
-  const choice = routes.choices(state.settings.routes, await freshTools(), cur.type).find((c) => c.key === key);
+  const tools = await freshTools(true);
+  if (!tools) {                                  // held for longer: "try again", never "not found"
+    state.lastOpen = { file, key, kind: 'tool', via: 'popup', ok: false, code: 'not-complete' };
+    writeStatus();
+    return state.lastOpen;
+  }
+  const choice = routes.choices(state.settings.routes, tools, cur.type).find((c) => c.key === key);
   if (!choice) return { file, key, ok: false, code: 'not-found' };
   const again = change && cur.opened === key && cur.result;
   const result = again ? cur.result : await handOver(cur, choice, 'popup');
@@ -460,6 +467,11 @@ async function connectFolder() {
     // From a checkout Electron needs the app's folder; the installed app is the program alone.
     args: app.isPackaged ? [] : [app.getAppPath()],
     icon: path.join(ICONS, 'app_256px.png'),
+    // the folder's line in the drop window follows a change found at a tick (a held marker read again, say)
+    onChange: () => {
+      folderChanged();
+      writeStatus();
+    },
   });
   await state.folder.connect();
   state.folder.start();

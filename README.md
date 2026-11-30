@@ -50,7 +50,8 @@ with the file comes in a later version.
    uploads anything itself. After a file opened by itself, **Change** in the drop window picks again.
 7. **The Toolbox folder:** at its first start Fresing ToolBox makes the folder `C:\Users\<you>\Toolbox` where tools
    find each other, and puts its own small folder `tools\nl.fresing.toolbox` in it. If that folder is already there
-   from an older version of the toolbox format, ToolBox leaves it alone and the drop window says so in one line.
+   from an older version of the toolbox format, ToolBox marks it as its own version (the format's rule); if it is
+   from a **newer** version, ToolBox leaves it alone and the drop window says that ToolBox needs an update.
 8. **Uninstall:** Windows **Settings** → **Apps** → **Installed apps** → **Fresing ToolBox** → **⋯** → **Uninstall**.
    It removes the app, its Start-menu entry, its start-with-Windows entry and its settings (with the routes). The Toolbox folder stays
    (other tools use it).

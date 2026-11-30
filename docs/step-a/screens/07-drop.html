@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>7 · A file dropped on the window</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  .tool { position: absolute; inset: 0; }
+  .tool img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .shade { position: absolute; inset: 0; background: rgba(26,32,39,.38); }
+  .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--deep); border-top: 3px solid var(--green);
+    display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--white); font-weight: 600; font-size: 15px; }
+  .strip .ghostfile { position: absolute; left: 50%; bottom: 40px; transform: translateX(60px) rotate(-4deg); background: var(--white); color: var(--charcoal);
+    border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; font-size: 12.5px; box-shadow: 0 6px 18px rgba(0,0,0,.3); display: flex; gap: 8px; align-items: center; }
+  .pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); width: 440px; box-shadow: 0 18px 50px rgba(26,32,39,.45); }
+  .pop .hd { padding: 16px 18px 12px; border-bottom: 1px solid var(--mist); display: flex; gap: 12px; align-items: center; }
+  .file { width: 38px; height: 46px; border: 1px solid var(--line); border-radius: 3px; display: grid; place-items: end center; padding-bottom: 5px; font: 500 9px var(--mono); color: var(--slate); background: linear-gradient(225deg, var(--mist) 10px, var(--white) 10px); }
+  .pop h2 { font-size: 15px; }
+  .opt { display: flex; gap: 11px; align-items: center; padding: 9px 18px; font-size: 13.5px; }
+  .opt img, .opt .ph { width: 26px; height: 26px; border-radius: 6px; font-size: 10px; flex: none; }
+  .opt .sub { font-size: 12px; color: var(--slate); display: block; }
+  .opt.on { background: #F2F8EF; box-shadow: inset 3px 0 0 var(--green); }
+  .opt .k { margin-left: auto; font: 500 10.5px var(--mono); color: var(--slate); }
+  .grp { padding: 8px 18px 2px; }
+  .ft { padding: 12px 18px; border-top: 1px solid var(--mist); display: flex; align-items: center; gap: 10px; }
+  .tick { width: 16px; height: 16px; border: 1.5px solid var(--slate); border-radius: 3px; display: inline-block; vertical-align: -3px; margin-right: 6px; }
+  .side { position: absolute; left: 24px; top: 24px; width: 300px; padding: 14px 16px; border-left: 3px solid var(--green); }
+  .side p { margin: 6px 0 0; font-size: 12.5px; color: var(--slate); }
+  .side ol { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; }
+  .side li { margin: 3px 0; }
+  @media (max-width: 1100px) { .side { width: 232px; left: 14px; top: 14px; } .pop { left: calc(50% + 124px); width: 410px; } }
+</style>
+<body data-tab="house" data-tabs="house render">
+<main class="page">
+  <div class="tool"><picture><source media="(max-width: 1100px)" srcset="img/house-planner-1024x656.png"><img src="img/house-planner-1280x756.png" alt=""></picture></div>
+  <div class="shade"></div>
+  <div class="card pop">
+    <div class="mono" style="position:absolute;top:-22px;left:0;color:#fff">2 · after the drop</div><div class="hd"><span class="file">STEP</span><div><h2>Bracket-plate.step</h2><span class="small">STEP model (found by its content) · 2.1 MB</span></div></div>
+    <div class="mono grp">Tools that take it</div>
+    <div class="opt on"><img src="img/fresing-render-icon.svg" alt=""><div>Fresing Render – Import STEP<span class="sub">a tool of the Toolbox folder · it is running</span></div><span class="k">Enter</span></div>
+    <div class="opt"><span class="ph dim">Fv</span><div style="color:var(--slate)">Fresing Viewer<span class="sub">coming</span></div></div>
+    <div class="mono grp">Your routes</div>
+    <div class="opt"><span class="ph" style="background:var(--slate)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13"/></svg></span><div>Inventor<span class="sub">a program on this PC</span></div></div>
+    <div class="opt" style="color:var(--green-dark);font-weight:600"><span class="ph dim" style="font-size:15px">+</span>Add a route…</div>
+    <div class="ft"><span style="flex:1;font-size:13px"><span class="tick"></span>Always use this for STEP models</span><span class="btn sm">Cancel</span><span class="btn primary sm">Open</span></div>
+  </div>
+  <div class="card side">
+    <div class="mono">Drop a file anywhere</div>
+    <ol>
+      <li>On the bar or the Tools page: this popup.</li>
+      <li>On a tool: the tool takes it, as in a browser.</li>
+      <li>On the strip "Open with…" that shows while you drag over a tool: this popup.</li>
+      <li>On a tool that does nothing with files: this popup.</li>
+    </ol>
+    <p>Proposal: a website route opens in a tab of the window, and Fresing ToolBox drops the file into it for you – no dragging by hand (in a browser it cannot).</p>
+  </div>
+  <div class="strip"><span class="mono" style="position:absolute;left:16px;top:22px;color:#A9B4BE">1 · while you drag</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5CBF37" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Open with… · Fresing ToolBox
+    <span class="ghostfile"><span class="file" style="width:18px;height:22px;font-size:0;padding:0"></span>Bracket-plate.step</span></div>
+  <span class="guess" style="bottom:72px">Drawing · the strip and the four ways are trial 1.4 · the popup's look is task 0006's (a guess here)</span>
+</main>
+<script src="bar.js"></script>

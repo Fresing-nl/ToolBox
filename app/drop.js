@@ -47,7 +47,8 @@
     const el = $('folder');
     const f = folder;
     let text = '';
-    if (f && f.state === 'other-version') text = t('folder.other-version', { path: f.path, version: f.version || '?', mine: f.mine });
+    if (f && f.state === 'newer') text = t('folder.newer', { path: f.path, version: f.version || '?', mine: f.mine });
+    else if (f && f.state === 'busy') text = t('folder.busy', { path: f.path });
     else if (f && (f.state === 'not-toolbox' || f.state === 'not-a-folder')) text = t('folder.not-toolbox', { path: f.path });
     else if (f && f.state === 'error') text = t('folder.error', { path: f.path });
     el.textContent = text;
@@ -83,6 +84,10 @@
       $('type').textContent = t('drop.unreadable');
       return;
     }
+    if (s.busy) {
+      $('type').textContent = t('drop.busy');
+      return;
+    }
     if (s.typeName) $('type').textContent = t('drop.type', { type: s.typeName });
     else if (s.ext) $('type').textContent = t('drop.type-unknown', { ext: s.ext });
     else $('type').textContent = t('drop.type-unknown-none');
@@ -114,6 +119,7 @@
     else if (r.ok) text = t('open.website', { name: r.name });
     else if (r.code === 'not-found') text = t('open.failed-not-found', { name: r.name || '' });
     else if (r.code === 'bad-name') text = t('open.failed-name');
+    else if (r.code === 'not-complete') text = t('open.failed-busy');
     else if (r.kind === 'tool') text = t('open.failed-tool', { name: r.name });
     else if (r.kind === 'program' && r.code === 'EACCES') text = t('open.failed-program-rights', { name: r.name });
     else if (r.kind === 'program') text = t('open.failed-program', { name: r.name });

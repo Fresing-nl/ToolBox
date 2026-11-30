@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Trial tool</title>
+<body style="margin:0;height:100vh;font:14px sans-serif"><button id="connect">Connect</button><pre id="out"></pre>
+<script src="/toolbox-folder.js"></script>
+<script>
+// A stand-in web tool: House Planner's way with the folder (src/toolbox.js), through the format's own code.
+const tb = ToolboxFolder, ME = 'nl.fresing.trial-tool';
+const MANIFEST = { format: 'toolbox-tool', version: tb.VERSION, id: ME, name: 'Trial tool', kind: 'web',
+  url: 'https://example.com/trial-tool/', actions: [] };
+async function names(root) { const n = []; for await (const [k] of root.entries()) n.push(k); return n.sort().join(','); }
+async function idb(write) {
+  const db = await new Promise((res, rej) => { const r = indexedDB.open('trial-houses', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return new Promise((res, rej) => { const tx = db.transaction('h', write ? 'readwrite' : 'readonly'), s = tx.objectStore('h');
+    const q = write ? s.put(write, 'house') : s.get('house'); tx.oncomplete = () => res(q.result); tx.onerror = () => rej(tx.error); });
+}
+window.atStart = async () => {
+  const r = { origin: location.origin, house: await idb() || null, last: localStorage.getItem('last') };
+  let root = null; try { root = await tb.remembered(); } catch (e) { r.remembered = 'error ' + e.name; }
+  r.remembered = root ? root.name : 'none';
+  if (root) { r.permission = await tb.permission(root, false);
+    if (r.permission === 'granted') { const box = await tb.open(root, ME); await box.writeManifest(MANIFEST); r.tools = await names(await root.getDirectoryHandle('tools')); } }
+  return r;
+};
+window.connect = async () => {
+  const r = {};
+  try {
+    const root = await tb.pick();                       // the format's own pick(): showDirectoryPicker({id:'toolbox'})
+    r.kind = root.kind; r.name = root.name; r.entries = await names(root);
+    r.permission = await tb.permission(root, true);
+    const box = await tb.open(root, ME); await box.writeManifest(MANIFEST);
+    r.tools = await names(await root.getDirectoryHandle('tools'));
+    await idb({ name: 'Made-up house', saved: 'phase 1' }); localStorage.setItem('last', 'Made-up house');
+  } catch (e) { r.error = e.name + ': ' + e.message; }
+  return r;
+};
+window.otherPicker = async () => { try { await showDirectoryPicker({ id: 'backup' }); return 'picked'; } catch (e) { return e.name + ': ' + e.message; } };
+window.toolboxPicker = async () => { try { const h = await showDirectoryPicker({ id: 'toolbox', mode: 'readwrite' }); return 'picked ' + h.name; } catch (e) { return e.name + ': ' + e.message; } };
+window.dropped = null;
+document.body.addEventListener('dragover', e => e.preventDefault());
+document.body.addEventListener('drop', async e => { e.preventDefault();
+  try { const h = await e.dataTransfer.items[0].getAsFileSystemHandle();
+    window.dropped = 'kind=' + h.kind + ' name=' + h.name + ' request=' + await h.requestPermission({ mode: 'readwrite' });
+  } catch (err) { window.dropped = 'error ' + err.name + ': ' + err.message; } });
+</script>

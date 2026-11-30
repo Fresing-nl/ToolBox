@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>5 · A program: Fresing Render</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  .wrap { padding: 22px 26px 34px; display: grid; grid-template-columns: 1fr 360px; gap: 22px; }
+  .hero { padding: 22px; display: flex; gap: 18px; align-items: flex-start; }
+  .hero img { width: 72px; height: 72px; border-radius: 16px; }
+  .hero h1 { margin-top: 0; }
+  .hero p { margin: 4px 0 14px; color: var(--slate); }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .steps { padding: 6px 0; margin-top: 16px; }
+  .step { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; padding: 11px 18px; align-items: start; border-top: 1px solid var(--mist); }
+  .step:first-of-type { border-top: 0; }
+  .step .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 500 11px var(--mono); background: var(--green); color: var(--white); }
+  .step.now .n { background: var(--white); color: var(--green-dark); border: 2px solid var(--green); }
+  .step.later .n { background: var(--mist); color: var(--slate); }
+  .step b { font-weight: 600; display: block; font-size: 13.5px; }
+  .step .meter { margin-top: 7px; }
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .box { padding: 14px 16px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12.5px; margin-top: 8px; }
+  .kv span:nth-child(odd) { color: var(--slate); }
+  .kv code { font: 500 12px var(--mono); overflow-wrap: anywhere; }
+  .first { border-left: 3px solid var(--amber); }
+  @media (max-width: 1100px) { .wrap { grid-template-columns: 1fr 300px; gap: 16px; padding: 18px 18px 32px; } .hero { padding: 18px; } .hero img { width: 56px; height: 56px; } }
+</style>
+<body data-tab="render" data-tabs="house render">
+<main class="page">
+  <div class="wrap">
+    <section>
+      <div class="card hero">
+        <img src="img/fresing-render-icon.svg" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="mono">Program · runs in its own window</div>
+          <h1>Fresing Render</h1>
+          <p>Fresing Render is a program, not a web page: it opens in its own window next to this one. This tab follows it.</p>
+          <div class="acts"><span class="btn primary">Show Fresing Render</span><span class="btn">Open a STEP model…</span><span class="btn ghost">Stop the bake</span></div>
+        </div>
+      </div>
+      <div class="card steps">
+        <div class="step"><span class="n">1</span><div><b>Started by Fresing ToolBox</b><span class="small">14:11 · it was closed when House Planner sent the bake</span></div><span class="state done">Done</span></div>
+        <div class="step"><span class="n">2</span><div><b>Watching its inbox</b><span class="small">14:11 · it says so in the Toolbox folder (alive.json)</span></div><span class="state done">Done</span></div>
+        <div class="step now"><span class="n">3</span><div><b>Baking light for Testhuis.hpscene</b><span class="small">Room 3 of 7 · about 4 min left</span><div class="meter"><i style="width:42%"></i></div></div><span class="state working">42 %</span></div>
+        <div class="step later"><span class="n">4</span><div><b>The bake goes back to House Planner</b><span class="small">as a reply job; House Planner takes it in by itself</span></div><span class="small">next</span></div>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="card box">
+        <h2>In its inbox</h2>
+        <div class="kv"><span>Now</span><span>Testhuis.hpscene · bake light</span><span>Next</span><span>Bracket-plate.step · import STEP</span></div>
+      </div>
+      <div class="card box">
+        <h2>How it is started</h2>
+        <div class="kv"><span>Program</span><code>C:\Users\&lt;name&gt;\AppData\Local\FresingRender\Fresing Render.exe</code><span>From</span><span>its manifest in the Toolbox folder</span><span>Version</span><span>1.4.0</span></div>
+      </div>
+      <div class="card box first">
+        <h2>The first time only</h2>
+        <p class="small" style="margin:6px 0 10px">Fresing ToolBox shows the program it will start and asks once: <i>"Start Fresing Render to take this job?"</i> – Start · Always start it · Cancel.</p>
+      </div>
+    </aside>
+  </div>
+  <span class="guess">Drawing · Fresing Render's own window is not shown · steps, times and path made up · starting a closed tool is task 0007</span>
+</main>
+<script src="bar.js"></script>
