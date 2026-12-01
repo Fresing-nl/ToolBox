@@ -1,6 +1,6 @@
 # 0012 – Installer and first start: the owner's 0004 findings, a pinning guide with pictures
 
-**Who:** worker · **Status:** done on its branch – WAITING FOR `v0.2` · **Lane:** Router (runs **beside 0006** by the owner's OK of 29 Nov 2026)
+**Who:** worker · **Status:** done – merged into `main` 1 Dec 2026 (version 0.4.0) · **Lane:** Router (runs **beside 0006** by the owner's OK of 29 Nov 2026)
 **Repository it changes:** `Fresing-nl/ToolBox` · **Branch:** `task/0012-installer-and-first-start`, **made from
 `task/0005-router-folder`** (not from `main`: 0005 waits for the format's `v0.2` tag)
 **Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · Medium (Windows-only installer code) · **Merge:** worker stops at a pushed branch (see "Merge")
@@ -221,3 +221,33 @@ of 0.3.0 first.
 guide again while the icon is under ^). The `RMDir /r` finding is in `CLAUDE.md` section 9. For step A (task 0013):
 the window's tools' storage will live outside the app's data folder, so `deleteAppDataOnUninstall` stays as it is;
 the uninstaller must keep deleting nothing beyond the router's tool folder and the app's data.
+
+## Report – continuation (worker chat, Claude Code on the web, 1 Dec 2026)
+
+**What the merge needed:** `main` (0005, 0006, the lead's address changes) merged into the 0012 branch (on
+`claude/task-0012-continuation-9k2hjw`, from `task/0012-installer-and-first-start` `2c07af8`). Four files had
+conflicts, all "both sides added": `app/main.js` (0006's `shell`, routes, programs, popup state and status fields
+next to 0012's `screen`, pin guide, `--quit` and `guideVisible`), `app/lang/en.json` (0006's popup and route texts
+and 0012's guide texts), `tests/app.test.js` (the menu list is now Open drop window · Routes… · Start with Windows ·
+Language · About · How to pin the icon… · Quit), `CLAUDE.md` section 3 and 8 (both descriptions kept). The rest
+(`package.json`, `test.yml`, `install-test.ps1`, `units.test.js`, `docs/step-b-router.md`) merged by itself. No
+behaviour of either side changed.
+
+**Also changed:** the old addresses in the files that ship or run – `app/toolbox-manifest.json` (`homepage`),
+`en.json` (`installer.welcome.text`), `tools/copy-format.js` (usage text and the `SOURCE.md` line; not run, so the
+copied `SOURCE.md` files keep their text until the next format copy), `tools/make_icons.py` (a comment). Version
+**0.4.0** in `package.json` and `package-lock.json`; `README.md`: version 0.4, the installer's first screen, the
+pinning guide, *How to pin the icon…* in the menu, uninstall closing the app and removing `tools\nl.fresing.toolbox`.
+`app/vendor/`, `tests/data/`, `tests/format-checker/` untouched.
+
+**Tested:**
+
+- Linux (this cloud machine, under Xvfb): `xvfb-run -a npm test` – 80 tests, 76 pass, 4 skipped (Windows only),
+  0 failed; `make_icons.py --check` and `make_pictures.py --check` up to date.
+- GitHub, run 46771076545 on commit `609a529`: **Linux green; Windows (windows-2025) green** – 59 of 59 tests, then the
+  install test (93 s, 0 failed: install, guide once, `--quit`, the app tests against the installed app – 20 pass,
+  1 skipped –, install over the running app, uninstall while running, the linked `tools` and `TOOLBOX_HOME` rounds).
+- Not tested: on the owner's PC (his test of 0.4.0 follows, with the steps of 0005, 0006 and this task).
+
+**Open points:** those of the first report stay (3: the drawings against the owner's Windows 11; 4: "Don't show
+again"). Nothing new.
