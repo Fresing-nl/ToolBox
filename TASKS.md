@@ -47,7 +47,7 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 ## Waiting for the owner
 
-- Start the worker chats for 0019 and 0014 – they can run side by side (different lanes and repositories).
+- Start the worker chat for 0014 (the window). Merge pull request #3 of `toolbox-format` (task 0019).
 - Test Fresing ToolBox **0.4.0** on his PC (draft release "Fresing ToolBox 0.4.0"; read it and publish it; the steps in the reports of 0005, 0006 and 0012) – instead of 0.3.0 first.
 
 - After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
