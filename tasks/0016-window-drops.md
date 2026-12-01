@@ -1,7 +1,7 @@
 # 0016 – Step A, A3: drops and handing over in the window
 
 **Who:** worker · **Status:** waiting – for 0015 · **Lane:** Window
-**Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0016-window-drops`, from `main` after 0015 is merged
+**Repository it changes:** `Fresing-nl/ToolBox` · **Branch:** `task/0016-window-drops`, from `main` after 0015 is merged
 **Started by:** (chat / date) · **Model:** Opus · Medium · **Merge:** worker merges
 
 ## Goal

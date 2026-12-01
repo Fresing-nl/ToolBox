@@ -8,7 +8,7 @@ the apps of the next steps.
 
 | Step | What | Where | State |
 | --- | --- | --- | --- |
-| D | The format only, no app: tools find each other in a folder and hand files over as jobs | [`smholte/toolbox-format`](https://github.com/smholte/toolbox-format) | `v0.1` tagged, the first two tools are being connected |
+| D | The format only, no app: tools find each other in a folder and hand files over as jobs | [`Fresing-nl/toolbox-format`](https://github.com/Fresing-nl/toolbox-format) | `v0.2` tagged; House Planner and Fresing Render connect to it |
 | B | A background router: drop a file, pick a tool, routes, "Open with" | here | 0.3: tray icon, drop window, installer; the Toolbox folder and a file's type; asks where a file opens, remembers it |
 | A | The full window: web tools shown inside, a company's logo, colours and tool set | here | not started |
 
@@ -28,7 +28,7 @@ Toolbox folder that takes it, a program on your PC (Windows' own "Open with" lis
 website. Tick **Always use this for …** and the next file of that type opens at once. Following what a tool does
 with the file comes in a later version.
 
-1. Open **github.com/smholte/ToolBox** → **Releases** (right-hand side) → the newest release → under **Assets**
+1. Open **github.com/Fresing-nl/ToolBox** → **Releases** (right-hand side) → the newest release → under **Assets**
    click **Fresing-ToolBox-Setup-0.3.0.exe**. Your browser downloads it.
 2. Open the downloaded file. Windows shows a blue box **"Windows protected your PC"**. This is because the installer
    is **not signed yet**: Windows does not know Fresing as a publisher and warns about every unsigned program from

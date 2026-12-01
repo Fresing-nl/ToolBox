@@ -1,7 +1,7 @@
 # 0012 – Installer and first start: the owner's 0004 findings, a pinning guide with pictures
 
 **Who:** worker · **Status:** done on its branch – WAITING FOR `v0.2` · **Lane:** Router (runs **beside 0006** by the owner's OK of 29 Nov 2026)
-**Repository it changes:** `smholte/ToolBox` · **Branch:** `task/0012-installer-and-first-start`, **made from
+**Repository it changes:** `Fresing-nl/ToolBox` · **Branch:** `task/0012-installer-and-first-start`, **made from
 `task/0005-router-folder`** (not from `main`: 0005 waits for the format's `v0.2` tag)
 **Started by:** worker chat, 29 Nov 2026 · **Model:** Opus · Medium (Windows-only installer code) · **Merge:** worker stops at a pushed branch (see "Merge")
 
@@ -80,7 +80,7 @@ the chat that merges sets it.
 
 - The popup, routes, drop window, `app/settings.js` (0006). Jobs (0007). Explorer's "Open with" / "Send to" and
   updates from GitHub Releases (0008). Signing.
-- `app/vendor/toolbox-format/` and `smholte/toolbox-format`.
+- `app/vendor/toolbox-format/` and `Fresing-nl/toolbox-format`.
 
 ---
 
@@ -185,6 +185,35 @@ electron-builder's PowerShell process match is `StartsWith($INSTDIR)` without a 
    running"; the Ft icon disappears by itself; the uninstaller's first and last pages show the Ft picture.
 6. Open File Explorer at `C:\Users\<your name>\Toolbox\tools`. *You should see:* no folder `nl.fresing.toolbox`; the
    `Toolbox` folder itself and any other tool's folder are still there.
+
+## Continuation after the move (lead, 1 Dec 2026)
+
+**Model:** Opus · Medium · **Repository:** `Fresing-nl/ToolBox` (moved from `smholte` on 1 Dec 2026; GitHub forwards
+the old git addresses, so an existing checkout still works, but write the new address in everything new).
+
+0005 and 0006 are merged, so this branch continues now:
+
+1. Merge `main` into this branch. It is about 40 commits behind; files changed on both sides: `app/main.js`,
+   `package.json`, `app/lang/en.json`, the tests, `.github/workflows/test.yml`, `tests/windows/install-test.ps1`,
+   `CLAUDE.md`, `docs/step-b-router.md`. Keep both sides' behaviour: every test of 0005, 0006 and this task passes.
+2. Change the old addresses in the four files that ship or run (the lead did the documents on `main`):
+   - `app/toolbox-manifest.json` – `homepage` → `https://github.com/Fresing-nl/ToolBox`
+   - `app/lang/en.json` – `installer.welcome.text`: `github.com/smholte/ToolBox` → `github.com/Fresing-nl/ToolBox`
+   - `tools/copy-format.js` – the usage text and the line it writes into `SOURCE.md` → `Fresing-nl/toolbox-format`
+     (do not run it now: the copied `SOURCE.md` files keep their text until the next format copy)
+   - `tools/make_icons.py` – the comment → `Fresing-nl/CAD-render-animation`
+
+   Leave `app/vendor/`, `tests/data/` and `tests/format-checker/` alone (copied from the format, never edited here).
+   `smholte/Fresing`, `smholte/house-planner` and `smholte.github.io/house-planner/` did not move.
+3. Version `0.4.0` in `package.json`. `README.md`, "Install Fresing ToolBox": the version line and the file name
+   `Fresing-ToolBox-Setup-0.4.0.exe`, and anything this task changed in what the owner sees.
+4. All tests pass here and on GitHub (Linux and Windows). Merge into `main`, push, start the draft release
+   (`release.yml`) "Fresing ToolBox 0.4.0".
+5. Add a "Continuation" part to the report below (what the merge needed, what was tested where). `TASKS.md`: 0012 to
+   "Done", 0014 to "open – can start".
+
+The owner then tests **0.4.0 once** for 0005, 0006 and this task together (the steps in the three reports), instead
+of 0.3.0 first.
 
 ## Lead review (29 Nov 2026)
 

@@ -1,7 +1,7 @@
 # NNNN – Short title
 
 **Who:** lead / worker / owner · **Status:** open · **Lane:** Format / Router / Window
-**Repository it changes:** `smholte/…` · **Branch:** `task/NNNN-short-name`
+**Repository it changes:** `Fresing-nl/…` or `smholte/…` · **Branch:** `task/NNNN-short-name`
 **Started by:** (chat / date) · **Model:** (model · effort) · **Merge:** worker merges / lead review before merge
 
 ## Goal

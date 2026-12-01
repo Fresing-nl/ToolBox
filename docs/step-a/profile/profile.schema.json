@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/smholte/ToolBox/docs/step-a/profile/profile.schema.json",
+  "$id": "https://github.com/Fresing-nl/ToolBox/docs/step-a/profile/profile.schema.json",
   "title": "Fresing ToolBox window profile, version 1",
   "description": "The look and the tool set of the Fresing ToolBox window. The window's own file, not part of the toolbox format. One profile today: Fresing's own (fresing/profile.json). Files named here (logo, mark, icons) lie next to the profile file.",
   "type": "object",

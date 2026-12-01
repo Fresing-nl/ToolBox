@@ -35,7 +35,7 @@
       "line": "Pictures and videos from STEP models",
       "kind": "program",
       "icon": "fresing-render.svg",
-      "download": "https://smholte.github.io/CAD-render-animation/"
+      "download": "https://fresing-nl.github.io/CAD-render-animation/"
     },
     {
       "id": "nl.fresing.viewer",

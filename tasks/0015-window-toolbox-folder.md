@@ -1,7 +1,7 @@
 # 0015 – Step A, A2: the Toolbox folder for web tools in the window
 
 **Who:** worker · **Status:** waiting – for 0014 · **Lane:** Window
-**Repository it changes:** `smholte/ToolBox` (read-only: `smholte/toolbox-format` at tag `v0.2`, `smholte/house-planner`)
+**Repository it changes:** `Fresing-nl/ToolBox` (read-only: `Fresing-nl/toolbox-format` at tag `v0.2`, `smholte/house-planner`)
 · **Branch:** `task/0015-window-toolbox-folder`, from `main` after 0014 is merged
 **Started by:** (chat / date) · **Model:** Opus · High · **Merge:** lead review before merge (a safety rule)
 
@@ -53,7 +53,7 @@ restart, and a house goes to Fresing Render without a single dialog.
 
 ## Not in this task
 
-Drops (0016), jobs (0017). Any change to `smholte/toolbox-format` (the wish to name `{ id: 'toolbox' }` in
+Drops (0016), jobs (0017). Any change to `Fresing-nl/toolbox-format` (the wish to name `{ id: 'toolbox' }` in
 `FORMAT.md` section 9 goes to a later format task). Never `smholte/house-planner-dev`.
 
 ---

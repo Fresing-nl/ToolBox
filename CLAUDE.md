@@ -11,7 +11,7 @@ without Save and Open dialogs. Every tool still works on its own. The plan has t
 folder and file formats:
 
 - **Step D – the format only, no app.** Tools find each other in a folder `C:\Users\<name>\Toolbox` and hand files
-  over as jobs in each other's inbox. Repository `smholte/toolbox-format`.
+  over as jobs in each other's inbox. Repository `Fresing-nl/toolbox-format`.
 - **Step B – a background router.** A small tray app: drop a file and pick a tool, routes, "Open with", starting
   tools. This repository.
 - **Step A – the full window.** Web tools shown inside, a company's logo, colours and tool set. This repository.
@@ -46,9 +46,9 @@ itself, before these rules.)
 **Worker chats** take one task each. The owner starts them by hand. The lead gives the exact sentence to paste, with
 where, which model and which effort, and with the permission to push in it, for example:
 
-> **Claude Code on the web · Opus · effort High · repositories smholte/ToolBox and smholte/toolbox-format**
-> Read CLAUDE.md and TASKS.md in github.com/smholte/ToolBox and do task 0001. You have my permission to push to main
-> of smholte/ToolBox for the task list and your report.
+> **Claude Code on the web · Opus · effort High · repositories Fresing-nl/ToolBox and Fresing-nl/toolbox-format**
+> Read CLAUDE.md and TASKS.md in github.com/Fresing-nl/ToolBox and do task 0001. You have my permission to push to main
+> of Fresing-nl/ToolBox for the task list and your report.
 
 A worker that has to stop for the owner pushes its branch first and says so in one line starting
 **"WAITING FOR YOU:"**.
@@ -70,10 +70,10 @@ long chats cost the most, because every message carries the whole conversation. 
 long – large documents or many files read, many tool results, or about 15–20 exchanges – it first brings
 `TASKS.md` and the status note up to date, then gives this sentence for the new chat in the claude.ai project:
 
-> You are the lead chat for ToolBox. Read CLAUDE.md and TASKS.md in github.com/smholte/ToolBox, the project note
+> You are the lead chat for ToolBox. Read CLAUDE.md and TASKS.md in github.com/Fresing-nl/ToolBox, the project note
 > claude/toolbox-status.md, and your inbox in github.com/smholte/lead-post (toolbox/inbox.md). You plan, write
 > tasks and briefs, and review finished tasks; you don't build or test. You have my permission to push to main of
-> smholte/ToolBox and smholte/lead-post.
+> Fresing-nl/ToolBox and smholte/lead-post.
 
 (The push permissions were added by the owner's decision, 20 Nov 2026: a lead chat only gets push rights to a
 repository its opening sentence names.)
@@ -95,14 +95,18 @@ repository a task changes.
 
 | Repository | Holds | Lanes |
 | --- | --- | --- |
-| `smholte/ToolBox` – **home** | the rules, `TASKS.md`, `tasks/`; later the router (step B) and the window (step A) | Router · Window |
-| `smholte/toolbox-format` | the format, its checker, reference code, the trial page | Format |
+| `Fresing-nl/ToolBox` – **home** | the rules, `TASKS.md`, `tasks/`; later the router (step B) and the window (step A) | Router · Window |
+| `Fresing-nl/toolbox-format` | the format, its checker, reference code, the trial page | Format |
 
 **One running task per lane.** Two chats never work in the same lane at the same time – unless the owner allows
 more for a day (he did on 29 Nov 2026: 0006 and 0012 side by side in the Router lane, on separate branches touching
 different files). The lead says in `TASKS.md` which tasks share a lane and in what order they merge.
 
-`smholte/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
+Both repositories moved from `smholte` to the organization `Fresing-nl` on 1 Dec 2026. GitHub forwards the old git,
+web, release and API addresses; GitHub Pages it does not (the format's trial page is now
+`https://fresing-nl.github.io/toolbox-format/trial/`). Write the new addresses in everything new.
+
+`Fresing-nl/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
 learned"). A worker in that repository reads both.
 
 **Layout of this repository** (tasks 0004, 0005, 0006):
@@ -144,8 +148,8 @@ them.
 
 | Neighbour | Repository | State |
 | --- | --- | --- |
-| House Planner | `smholte/house-planner` (public), `smholte/house-planner-dev` (private) | uses the format from `v0.1` |
-| Fresing Render | `smholte/CAD-render-animation` | uses the format from `v0.1` (its task 0217) |
+| House Planner | `smholte/house-planner` (public), `smholte/house-planner-dev` (private) | pins format `v0.2` (its task 0052) |
+| Fresing Render | `Fresing-nl/CAD-render-animation` (page `https://fresing-nl.github.io/CAD-render-animation/`) | re-pins format `v0.2` (its task 0437) |
 | Bolted-joint calculator | not made yet | a project and a repository of its own, made when its work starts |
 
 - The ToolBox lead **never writes a task in a neighbour's repository**. It writes a **brief**, as a message in the
@@ -159,7 +163,7 @@ them.
 
 ## 6. Changing the format
 
-`smholte/toolbox-format` is a contract between projects, so it changes more carefully than code.
+`Fresing-nl/toolbox-format` is a contract between projects, so it changes more carefully than code.
 
 - Only by a task, on a branch. The same commit changes the text, the schemas, the samples, the checker, the
   reference code in both languages, their tests and the changelog (that repository's `CLAUDE.md` has the list).
@@ -249,4 +253,9 @@ python3 tools/make_icons.py --check       # icons up to date
   1024 × 768; compare paths with `fs.realpathSync.native`, and keep windows inside the screen's free area (29 Nov 2026).
 - NSIS's `RMDir /r` goes **into** a junction or folder link and deletes what it points to. Walk a folder without
   entering links, remove each link itself, then `RMDir /r` (task 0012, found on GitHub's Windows machine, 29 Nov 2026).
+- A repository move (1 Dec 2026): a chat opened with the old name (`smholte/ToolBox`) gets that name attached and
+  reaches the repository through GitHub's forwarding, but is refused attaching the new name (`Fresing-nl/ToolBox`).
+  Give the new address in every sentence. A web session open during a move ends; a
+  run going at that moment is cancelled. A browser's folder permission and storage belong to the site, so they do
+  not move with a Pages address.
 - More, about the format itself: `toolbox-format/CLAUDE.md`, "Things learned".

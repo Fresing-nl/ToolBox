@@ -1,7 +1,7 @@
 # 0014 – Step A, A1: the window and the profile
 
 **Who:** worker · **Status:** waiting – for 0006 and 0012 merged into `main` · **Lane:** Window
-**Repository it changes:** `smholte/ToolBox` (read-only: `smholte/Fresing` `brand/`, `smholte/house-planner`)
+**Repository it changes:** `Fresing-nl/ToolBox` (read-only: `smholte/Fresing` `brand/`, `smholte/house-planner`)
 · **Branch:** `task/0014-window-and-profile`, from `main` after 0012 is merged
 **Started by:** (chat / date) · **Model:** Opus · High · **Merge:** worker merges
 
@@ -87,7 +87,7 @@ file, House Planner in a tab at its real address, and the houses saved in it sur
 ## Not in this task
 
 The Toolbox folder for web tools (0015), drops (0016), jobs, programs, documents (0017). Side by side (A6, later).
-Anything for customers or other profiles. `smholte/toolbox-format`. Never `smholte/house-planner-dev`.
+Anything for customers or other profiles. `Fresing-nl/toolbox-format`. Never `smholte/house-planner-dev`.
 
 ---
 
