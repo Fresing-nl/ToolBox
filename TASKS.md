@@ -12,7 +12,7 @@ waiting (for what) · running · done.
 | 0010 | [Windows checks on the owner's PC (file names, long paths)](tasks/0010-windows-checks-on-the-owners-pc.md) | done – owner's output 20 Nov 2026, merged | worker · Sonnet · Medium, then owner | `task/0010-windows-checks` |
 | 0011 | [Format 0.2: the rule problems the review found (P1–P29) and the neighbours' findings (P30–P32)](tasks/0011-format-0.2.md) | **done** – OKs from House Planner (29 Nov) and Fresing Render (30 Nov, its task 0418); merged as pull request #2 and **tagged `v0.2` = `7aa705c` by the owner, 30 Nov 2026**. Neighbours told (House Planner pin task 0052, Fresing Render re-pin 0437) | worker · Opus · High; round 2 Opus · Medium; round 3 Opus · High | `task/0011-format-0.2` |
 | 0.3 | Wishes for format 0.3 (no task yet): Fresing Render – wording in 6.4 (`alive.json` never decides a job ended or was left; only the status), the 5-minute wait after a restart, a built-in type for its 3D page; 0013 – name `showDirectoryPicker({ id: 'toolbox' })` in section 9; the Fresing Viewer's list from its study 0269 (IGES, 3MF, video, HTML) | collecting – a task when 0269 sends its list | – | – |
-| 0019 | [toolbox-format: the new addresses after the move to `Fresing-nl`](tasks/0019-format-new-addresses.md) (trial page's own address, links, its `CLAUDE.md`; no rule changes) | **done – [pull request #3](https://github.com/Fresing-nl/toolbox-format/pull/3) waiting for the owner** (checks green; trial address not checked from the worker's container) | worker · Sonnet · Low; pull request, the owner merges | `task/0019-new-addresses` |
+| 0019 | [toolbox-format: the new addresses after the move to `Fresing-nl`](tasks/0019-format-new-addresses.md) (trial page's own address, links, its `CLAUDE.md`; no rule changes) | **done** – [pull request #3](https://github.com/Fresing-nl/toolbox-format/pull/3) merged by the owner 1 Dec 2026, trial address opened by him ("steps 1 to 3 done") | worker · Sonnet · Low; pull request, the owner merges | `task/0019-new-addresses` |
 
 ## Lane: Router (`Fresing-nl/ToolBox`)
 
@@ -58,6 +58,7 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 | When | What | Where |
 | --- | --- | --- |
+| 1 Dec 2026 | Task 0019: the format repository's pages and texts point to the `Fresing-nl` addresses (pull request #3 merged by the owner) | `Fresing-nl/toolbox-format` |
 | 1 Dec 2026 | Task 0012: installer and first start (uninstaller closes the app and removes its tool folder, Fresing pictures, the pinning guide) merged with 0005 and 0006; draft release 0.4.0 | `Fresing-nl/ToolBox` |
 | 1 Dec 2026 | Moved from `smholte` to the organization `Fresing-nl` by the owner; the lead changed the addresses in the rules, the task list, the open task files and the window profile (Fresing Render's page now `https://fresing-nl.github.io/CAD-render-animation/`) | `Fresing-nl/ToolBox`, `Fresing-nl/toolbox-format` |
 | 30 Nov 2026 | Task 0006: the popup and routes (Open with, Always use, Add a route: tool, program, website) merged; draft release 0.3.0 | `Fresing-nl/ToolBox` |
