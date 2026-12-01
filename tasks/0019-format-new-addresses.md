@@ -1,6 +1,6 @@
 # 0019 – toolbox-format: the new addresses after the move to Fresing-nl
 
-**Who:** worker · **Status:** open · **Lane:** Format
+**Who:** worker · **Status:** done – pull request waiting for the owner · **Lane:** Format
 **Repository it changes:** `Fresing-nl/toolbox-format` · **Branch:** `task/0019-new-addresses`
 **Started by:** (chat / date) · **Model:** Sonnet · Low (texts and addresses) · **Merge:** lead review before merge – a pull request the owner merges
 
@@ -67,10 +67,10 @@ than `TASKS.md` and this task file. Never `smholte/house-planner-dev`.
 
 ## Report (filled in by the chat that did the task)
 
-**Chat / date:**
+**Chat / date:** worker chat, Claude Code on the web, 1 Dec 2026
 
-**What changed:**
+**What changed:** pull request https://github.com/Fresing-nl/toolbox-format/pull/3 (branch `task/0019-new-addresses`): `trial/index.html` (`URL_HERE`), `index.html` (GitHub link), `README.md` (trial address, Windows-checks link, `house-scene-format` link, one line that the page moved), `CLAUDE.md` (home, Fresing Render, `house-scene-format`, the Chrome permission line). Nothing else.
 
-**Tested and measured** (name the machine, the browser, the version):
+**Tested and measured:** locally on Linux: samples check OK, `check.py` OK, pytest 301 passed, 2 skipped. On GitHub (the pull request): all checks green (Linux, Windows Python 3.11 and 3.13, Windows checks script).
 
-**Open points / follow-up tasks:**
+**Open points / follow-up tasks:** step 1 NOT done: the trial address could not be checked from this container (the proxy refused it, 403), so it is unverified. The owner opens it after merging; if it is not the trial page, Pages may need turning on.
