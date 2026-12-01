@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>3 · Two tools: tabs</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* the bolted-joint calculator is not made yet: a plain stand-in page, only to show a second web tool in its own tab */
+  .calc { position: absolute; inset: 0; background: #FAFBFC; overflow: hidden; }
+  .calc .top { height: 52px; background: var(--white); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 22px; }
+  .calc .top b { font-size: 15px; }
+  .calc .body { display: grid; grid-template-columns: 360px 1fr; gap: 20px; padding: 20px 22px; }
+  .field { display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--mist); font-size: 13px; }
+  .field i { font-style: normal; height: 30px; border: 1px solid var(--line); border-radius: 3px; background: var(--white); display: flex; align-items: center; padding: 0 9px; font-family: var(--mono); font-size: 12.5px; }
+  .res { padding: 16px; }
+  .res table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .res td { padding: 8px 6px; border-bottom: 1px solid var(--mist); }
+  .res td:last-child { text-align: right; font-family: var(--mono); }
+  .ok { color: var(--green-dark); font-weight: 600; }
+  .joint { height: 210px; margin-top: 16px; border: 1px dashed var(--line); border-radius: 4px; display: grid; place-items: center; color: var(--slate); font-size: 12.5px; background:
+    repeating-linear-gradient(45deg, #F5F7F8 0 10px, #FAFBFC 10px 20px); }
+  .why { position: absolute; right: 22px; bottom: 34px; width: 420px; padding: 14px 16px; border-left: 3px solid var(--green); }
+  .why p { margin: 6px 0 0; font-size: 12.5px; color: var(--slate); }
+  .menu { position: absolute; top: 4px; left: 250px; width: 250px; z-index: 20; padding: 6px; box-shadow: 0 10px 28px rgba(26,32,39,.28); }
+  .menu div { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 3px; font-size: 13px; }
+  .menu div img, .menu div .ph { width: 20px; height: 20px; border-radius: 5px; font-size: 9px; }
+  .menu div.on { background: var(--mist); }
+  .menu .k { margin-left: auto; font: 500 11px var(--mono); color: var(--slate); }
+  @media (max-width: 1100px) { .calc .body { grid-template-columns: 320px 1fr; } .why { width: 380px; } .menu { left: 230px; } }
+</style>
+<body data-tab="calc" data-tabs="house calc render">
+<main class="page">
+  <div class="calc">
+    <div class="top"><span class="ph" style="width:28px;height:28px;border-radius:6px;font-size:11px;background:#3A4550">Bj</span><b>Bolted-joint calculator</b><span class="small">stand-in page – the calculator is not made yet</span></div>
+    <div class="body">
+      <div class="card" style="padding:6px 16px 10px">
+        <div class="mono" style="padding:10px 0 4px">Joint</div>
+        <div class="field">Bolt<i>M12 × 1.75</i></div>
+        <div class="field">Property class<i>8.8</i></div>
+        <div class="field">Clamped length<i>32 mm</i></div>
+        <div class="field">Friction (thread / head)<i>0.12 / 0.12</i></div>
+        <div class="field">Working load<i>9.0 kN</i></div>
+        <div class="field">Tightening torque<i>79 N·m</i></div>
+      </div>
+      <div>
+        <div class="card res">
+          <div class="mono" style="margin-bottom:6px">Result · made-up numbers</div>
+          <table><tr><td>Preload, least</td><td>28.4 kN</td></tr><tr><td>Bolt stress at preload</td><td>412 MPa</td></tr><tr><td>Safety against slipping</td><td class="ok">1.6 · OK</td></tr><tr><td>Safety against yield</td><td class="ok">1.4 · OK</td></tr></table>
+        </div>
+        <div class="joint">drawing of the joint</div>
+      </div>
+    </div>
+  </div>
+  <div class="card menu">
+    <div class="mono" style="padding:4px 9px 2px">Open tools · Ctrl+Tab</div>
+    <div><img src="img/house-planner-icon.png" alt="">House Planner<span class="k">Ctrl+1</span></div>
+    <div class="on"><span class="ph" style="background:#3A4550">Bj</span>Bolted-joint calculator<span class="k">Ctrl+2</span></div>
+    <div><img src="img/fresing-render-icon.svg" alt="">Fresing Render<span class="k">Ctrl+3</span></div>
+  </div>
+  <div class="card why">
+    <div class="mono">Why tabs, not side by side</div>
+    <p>House Planner and the Viewer need the whole width; at 1024 px two of them side by side are each too narrow to use. A tab keeps every tool whole and stays loaded in the background, so switching is instant. Side by side can come later as "Open beside" for wide screens.</p>
+  </div>
+  <span class="guess">Drawing · the calculator is a stand-in (not made yet) · the switcher menu is a guess</span>
+</main>
+<script src="bar.js"></script>

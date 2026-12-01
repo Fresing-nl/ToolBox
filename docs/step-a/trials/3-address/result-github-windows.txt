@@ -1,0 +1,16 @@
+Trial 1.3 · 2026-11-29T22:09:30.918Z · win32 10.0.26100 · Electron 45.2.3 (GitHub Actions run 46316012985, copied from its log)
+Site: https://smholte.github.io/house-planner/
+{"step":"online","what":"first visit, online","loadMs":1095,"url":"https://smholte.github.io/house-planner/","origin":"https://smholte.github.io","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"online","what":"second visit, online","loadMs":47,"url":"https://smholte.github.io/house-planner/","origin":"https://smholte.github.io","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"online","what":"same run, site not answering","loadMs":41,"url":"https://smholte.github.io/house-planner/","origin":"https://smholte.github.io","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"restart-offline","what":"new start of the app, site not answering","loadMs":163,"url":"https://smholte.github.io/house-planner/","origin":"https://smholte.github.io","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"update","what":"update","skipped":"the real site has no new version on demand"}
+
+Trial 1.3 · 2026-11-29T22:11:58.696Z · win32 10.0.26100 · Electron 45.2.3 (GitHub Actions run 46316295265, copied from its log)
+Site: a copy of House Planner's web build served on this machine
+{"step":"online","what":"first visit, online","loadMs":771,"url":"http://127.0.0.1:47621/house-planner/","origin":"http://127.0.0.1:47621","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"online","what":"second visit, online","loadMs":77,"url":"http://127.0.0.1:47621/house-planner/","origin":"http://127.0.0.1:47621","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"online","what":"same run, site not answering","loadMs":70,"url":"http://127.0.0.1:47621/house-planner/","origin":"http://127.0.0.1:47621","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"restart-offline","what":"new start of the app, site not answering","loadMs":246,"url":"http://127.0.0.1:47621/house-planner/","origin":"http://127.0.0.1:47621","started":true,"title":"House Planner","worker":true,"caches":1,"updateBar":false,"folderPicker":true}
+{"step":"update","what":"site has a new version","loadMs":266,"url":"http://127.0.0.1:47621/house-planner/","origin":"http://127.0.0.1:47621","started":true,"title":"House Planner","worker":true,"caches":2,"updateBar":true,"folderPicker":true}
+{"step":"file","what":"one-file copy from disk, no site","loadMs":289,"url":"file:///D:/a/ToolBox/hp/dist/","origin":"file://","started":true,"title":"House Planner","worker":false,"caches":0,"updateBar":false,"folderPicker":true}

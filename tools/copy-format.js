@@ -1,6 +1,6 @@
 'use strict';
 // Copies the toolbox format's code into this repository, unchanged (task 0005):
-//   node tools/copy-format.js <checkout of smholte/toolbox-format> [<tag or branch name for SOURCE.md>]
+//   node tools/copy-format.js <checkout of Fresing-nl/toolbox-format> [<tag or branch name for SOURCE.md>]
 // - web/toolbox-folder.js and LICENSE          -> app/vendor/toolbox-format/   (the app uses it)
 // - samples/                                    -> tests/data/samples/          (the tests read them)
 // - check.py, tbf/*.py, schemas/, types.json, LICENSE -> tests/format-checker/  (the tests check what the app writes)
@@ -29,7 +29,7 @@ function copyTree(from, to, keep = () => true) {
 function main() {
   const src = path.resolve(process.argv[2] || '');
   if (!process.argv[2] || !fs.existsSync(path.join(src, 'web', 'toolbox-folder.js'))) {
-    console.error('usage: node tools/copy-format.js <checkout of smholte/toolbox-format> [<tag or branch>]');
+    console.error('usage: node tools/copy-format.js <checkout of Fresing-nl/toolbox-format> [<tag or branch>]');
     process.exit(2);
   }
   if (git(src, 'status', '--porcelain')) {
@@ -43,7 +43,7 @@ function main() {
   const source = (what) => [
     '# Source',
     '',
-    `${what} copied unchanged from \`smholte/toolbox-format\`, format version ${version}:`,
+    `${what} copied unchanged from \`Fresing-nl/toolbox-format\`, format version ${version}:`,
     '',
     `- ref: \`${ref}\``,
     `- commit: \`${commit}\` (${date})`,

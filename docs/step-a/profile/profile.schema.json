@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Fresing-nl/ToolBox/docs/step-a/profile/profile.schema.json",
+  "title": "Fresing ToolBox window profile, version 1",
+  "description": "The look and the tool set of the Fresing ToolBox window. The window's own file, not part of the toolbox format. One profile today: Fresing's own (fresing/profile.json). Files named here (logo, mark, icons) lie next to the profile file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "id", "name", "look", "tools"],
+  "properties": {
+    "format": { "const": "fresing-toolbox-profile" },
+    "version": { "const": 1, "description": "A new field or meaning is a new version; the app reads only the versions it knows." },
+    "id": { "$ref": "#/$defs/id", "description": "Who the profile is for, as a reversed domain name: nl.fresing. Later a customer's profile has its own id." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Shown in Settings → Profile." },
+    "window_title": { "type": "string", "minLength": 1, "maxLength": 60, "default": "Fresing ToolBox", "description": "The name in the bar and the window's title." },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mark", "colours"],
+      "properties": {
+        "mark": { "$ref": "#/$defs/file", "description": "The app mark at the left of the bar (SVG). Fresing: the Ft mark." },
+        "logo": { "$ref": "#/$defs/file", "description": "The company logo for a dark ground (SVG), shown in Settings and About." },
+        "colours": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bar", "ground", "surface", "text", "muted", "line", "accent"],
+          "properties": {
+            "bar": { "$ref": "#/$defs/colour", "description": "the window's bar (dark)" },
+            "ground": { "$ref": "#/$defs/colour", "description": "behind the window's own pages" },
+            "surface": { "$ref": "#/$defs/colour", "description": "cards" },
+            "text": { "$ref": "#/$defs/colour" },
+            "muted": { "$ref": "#/$defs/colour", "description": "second text" },
+            "line": { "$ref": "#/$defs/colour" },
+            "accent": { "$ref": "#/$defs/colour", "description": "what is chosen, the main button, progress" },
+            "accent_dark": { "$ref": "#/$defs/colour", "description": "accent as text on a light ground" }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": { "enum": ["IBM Plex Sans", "system"], "description": "Only fonts shipped with the app; 'system' is Segoe UI on Windows." },
+            "labels": { "enum": ["IBM Plex Mono", "system"] }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array", "minItems": 1, "maxItems": 40,
+      "description": "The tool set, in the order of the home page and the + menu.",
+      "items": { "$ref": "#/$defs/tool" }
+    },
+    "own_routes": { "type": "boolean", "default": true, "description": "The user may add programs and websites of their own (the router's routes, task 0006). Off would be for a customer's fixed set – not used now." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$", "maxLength": 60, "description": "The toolbox format's tool id rule (FORMAT.md 3.1): lower case, dots, no spaces." },
+    "file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$", "description": "A file next to the profile; no folders." },
+    "colour": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+    "https": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 300 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "The tool's id in the Toolbox folder, when it has one: the window then matches it with the tool's manifest (state, actions, the program to start)." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "line": { "type": "string", "maxLength": 80, "description": "One short line under the name." },
+        "kind": { "enum": ["web", "program"] },
+        "icon": { "$ref": "#/$defs/file" },
+        "url": { "$ref": "#/$defs/https", "description": "web: the address the tab opens. Its origin is the only one the tab shows; links elsewhere open in the browser." },
+        "toolbox_folder": { "type": "boolean", "default": false, "description": "web: the window answers the tool's folder picker for the Toolbox folder (showDirectoryPicker with id 'toolbox', trial 1.1) and grants it that folder only." },
+        "download": { "$ref": "#/$defs/https", "description": "program: where to get it when it is not on this PC (no manifest with a start in the folder)." },
+        "state": { "enum": ["ready", "coming"], "default": "ready", "description": "coming: shown greyed with its line, cannot be opened." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "web" }, "state": { "const": "ready" } }, "required": ["kind"] }, "then": { "required": ["url"] } },
+        { "if": { "properties": { "kind": { "const": "program" } } }, "then": { "not": { "anyOf": [ { "required": ["url"] }, { "required": ["toolbox_folder"] } ] } } },
+        { "if": { "properties": { "kind": { "const": "web" } } }, "then": { "not": { "required": ["download"] } } }
+      ]
+    }
+  }
+}

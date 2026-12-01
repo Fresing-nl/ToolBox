@@ -4,7 +4,7 @@
     python3 tools/make_icons.py --check    fail if a written file differs from what the script makes
 
 The F (stem and green swoosh) is the Fresing master outline, unchanged: its coordinates are those of the public
-"Fr" app mark of Fresing Render (site/brand/fresing-render/fresing-render-app-icon.svg in smholte/CAD-render-animation,
+"Fr" app mark of Fresing Render (site/brand/fresing-render/fresing-render-app-icon.svg in Fresing-nl/CAD-render-animation,
 "from Fresing logo rev 01"), which places the master F on the Fresing app-icon square. Only coordinates are taken;
 this script is written for ToolBox (MIT).
 

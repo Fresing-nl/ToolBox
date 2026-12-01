@@ -11,10 +11,12 @@ without Save and Open dialogs. Every tool still works on its own. The plan has t
 folder and file formats:
 
 - **Step D – the format only, no app.** Tools find each other in a folder `C:\Users\<name>\Toolbox` and hand files
-  over as jobs in each other's inbox. Repository `smholte/toolbox-format`.
+  over as jobs in each other's inbox. Repository `Fresing-nl/toolbox-format`.
 - **Step B – a background router.** A small tray app: drop a file and pick a tool, routes, "Open with", starting
   tools. This repository.
 - **Step A – the full window.** Web tools shown inside, a company's logo, colours and tool set. This repository.
+  For **Fresing internally first**, built so it can grow later into a window for Fresing's customers: the look and
+  the tool set come from one profile file (owner, 29 Nov 2026).
 
 The whole idea in one document: https://claude.ai/artifact/TR3VKEJmoCmfdZJKcvBWbe (the design draft; where it and
 `toolbox-format/FORMAT.md` differ, `FORMAT.md` wins).
@@ -44,9 +46,9 @@ itself, before these rules.)
 **Worker chats** take one task each. The owner starts them by hand. The lead gives the exact sentence to paste, with
 where, which model and which effort, and with the permission to push in it, for example:
 
-> **Claude Code on the web · Opus · effort High · repositories smholte/ToolBox and smholte/toolbox-format**
-> Read CLAUDE.md and TASKS.md in github.com/smholte/ToolBox and do task 0001. You have my permission to push to main
-> of smholte/ToolBox for the task list and your report.
+> **Claude Code on the web · Opus · effort High · repositories Fresing-nl/ToolBox and Fresing-nl/toolbox-format**
+> Read CLAUDE.md and TASKS.md in github.com/Fresing-nl/ToolBox and do task 0001. You have my permission to push to main
+> of Fresing-nl/ToolBox for the task list and your report.
 
 A worker that has to stop for the owner pushes its branch first and says so in one line starting
 **"WAITING FOR YOU:"**.
@@ -68,10 +70,10 @@ long chats cost the most, because every message carries the whole conversation. 
 long – large documents or many files read, many tool results, or about 15–20 exchanges – it first brings
 `TASKS.md` and the status note up to date, then gives this sentence for the new chat in the claude.ai project:
 
-> You are the lead chat for ToolBox. Read CLAUDE.md and TASKS.md in github.com/smholte/ToolBox, the project note
+> You are the lead chat for ToolBox. Read CLAUDE.md and TASKS.md in github.com/Fresing-nl/ToolBox, the project note
 > claude/toolbox-status.md, and your inbox in github.com/smholte/lead-post (toolbox/inbox.md). You plan, write
 > tasks and briefs, and review finished tasks; you don't build or test. You have my permission to push to main of
-> smholte/ToolBox and smholte/lead-post.
+> Fresing-nl/ToolBox and smholte/lead-post.
 
 (The push permissions were added by the owner's decision, 20 Nov 2026: a lead chat only gets push rights to a
 repository its opening sentence names.)
@@ -93,19 +95,25 @@ repository a task changes.
 
 | Repository | Holds | Lanes |
 | --- | --- | --- |
-| `smholte/ToolBox` – **home** | the rules, `TASKS.md`, `tasks/`; later the router (step B) and the window (step A) | Router · Window |
-| `smholte/toolbox-format` | the format, its checker, reference code, the trial page | Format |
+| `Fresing-nl/ToolBox` – **home** | the rules, `TASKS.md`, `tasks/`; later the router (step B) and the window (step A) | Router · Window |
+| `Fresing-nl/toolbox-format` | the format, its checker, reference code, the trial page | Format |
 
-**One running task per lane.** Two chats never work in the same lane at the same time.
+**One running task per lane.** Two chats never work in the same lane at the same time – unless the owner allows
+more for a day (he did on 29 Nov 2026: 0006 and 0012 side by side in the Router lane, on separate branches touching
+different files). The lead says in `TASKS.md` which tasks share a lane and in what order they merge.
 
-`smholte/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
+Both repositories moved from `smholte` to the organization `Fresing-nl` on 1 Dec 2026. GitHub forwards the old git,
+web, release and API addresses; GitHub Pages it does not (the format's trial page is now
+`https://fresing-nl.github.io/toolbox-format/trial/`). Write the new addresses in everything new.
+
+`Fresing-nl/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
 learned"). A worker in that repository reads both.
 
-**Layout of this repository** (tasks 0004, 0005):
+**Layout of this repository** (tasks 0004, 0005, 0006):
 
 | Folder | Holds |
 | --- | --- |
-| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`); the pinning guide (task 0012): `pin-guide.js` (when it shows by itself) and `guide/` (its window: `guide.html`, `page.js`, `guide.css`, `preload.js`, and the pictures `step-<n>.svg` with `pictures.js`, made by `tools/make_pictures.py`) |
+| `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`); the routes (task 0006): `routes.js` (stored in the settings, the popup's choices), `programs.js` (Windows' "Open with" list through `openwith.ps1`, Windows only; starting a program with a file); the pinning guide (task 0012): `pin-guide.js` (when it shows by itself) and `guide/` (its window: `guide.html`, `page.js`, `guide.css`, `preload.js`, and the pictures `step-<n>.svg` with `pictures.js`, made by `tools/make_pictures.py`) |
 | `app/vendor/toolbox-format/` | the format's `toolbox-folder.js`, **copied unchanged** with its licence and `SOURCE.md` (the commit) by `tools/copy-format.js`; never edited here |
 | `app/lang/` | every text the user sees: one file per language, `en.json` complete; the installer's texts too |
 | `installer/` | additions to electron-builder's Windows installer (`installer.nsh`, Windows only: closing a running app without a question, removing the router's tool folder on uninstall, the pinning guide's marker); its pictures `installerSidebar.bmp` and `installerHeader.bmp` (made by `tools/make_pictures.py`); `texts.nsh` is written at build time |
@@ -115,7 +123,7 @@ learned"). A worker in that repository reads both.
 | `docs/`, `tasks/` | plans, task files |
 | `.github/workflows/` | `test.yml` (every push), `release.yml` (by hand: installer from `main` as a draft release) |
 
-`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005) and the installer settings (`build`).
+`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005, `0.3.0` from task 0006, `0.4.0` from task 0012) and the installer settings (`build`).
 
 ## 4. Tasks
 
@@ -140,8 +148,8 @@ them.
 
 | Neighbour | Repository | State |
 | --- | --- | --- |
-| House Planner | `smholte/house-planner` (public), `smholte/house-planner-dev` (private) | uses the format from `v0.1` |
-| Fresing Render | `smholte/CAD-render-animation` | uses the format from `v0.1` (its task 0217) |
+| House Planner | `smholte/house-planner` (public), `smholte/house-planner-dev` (private) | pins format `v0.2` (its task 0052) |
+| Fresing Render | `Fresing-nl/CAD-render-animation` (page `https://fresing-nl.github.io/CAD-render-animation/`) | re-pins format `v0.2` (its task 0437) |
 | Bolted-joint calculator | not made yet | a project and a repository of its own, made when its work starts |
 
 - The ToolBox lead **never writes a task in a neighbour's repository**. It writes a **brief**, as a message in the
@@ -155,7 +163,7 @@ them.
 
 ## 6. Changing the format
 
-`smholte/toolbox-format` is a contract between projects, so it changes more carefully than code.
+`Fresing-nl/toolbox-format` is a contract between projects, so it changes more carefully than code.
 
 - Only by a task, on a branch. The same commit changes the text, the schemas, the samples, the checker, the
   reference code in both languages, their tests and the changelog (that repository's `CLAUDE.md` has the list).
@@ -191,17 +199,26 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
 ```
 
 - `tests/units.test.js` – sizes, placeholders, languages, settings, installer texts.
+- `tests/routes.test.js` – routes, plain Node: saved and read back, a damaged or older settings file, a tool or
+  program that is gone (kept, "not found"), the type by content as the key, the popup's order, https only, a program
+  getting an awkward path whole (`tests/helpers.js` `argsProgram`: a shell script, on Windows an .exe compiled by
+  PowerShell's Add-Type); on Windows the "Open with" list from made-up keys under `HKCU\Software\Classes` (removed
+  after).
 - `tests/texts.test.js` – **no text written straight into the code or pages**, every key of `en.json` used and every
   key used present, other language files only with English keys. A new text goes into `en.json` first.
 - `tests/folder.test.js` – the Toolbox folder, plain Node (no Electron): the adapter under the format's code against
   the format's samples (every sample and damaged copies get the type the format's Python gives them), jobs and
   statuses written through it checked by the format's checker (`tests/format-checker/check.py`), links/junctions
-  never followed, the router's folder (made, marked, left alone when of another version), a dropped file's type and
-  tools; on Windows also a file held open by another program (PowerShell) while the router writes over it.
+  never followed, the router's folder (made; an older marker written again, a newer one left alone, a held one read
+  again – never written over), a held manifest at a drop and at `send()` (try again, not a verdict), a dropped file's
+  type and tools; on Windows also a file held open by another program (PowerShell) while the router writes over it.
 - `tests/app.test.js` – the app started through Playwright: tray menu, drop window (a dropped or chosen file's name,
   size, type and the tools that take it – chosen through the window's file input, which has real paths), the
-  Toolbox folder made at start and checked, a folder of another version left alone, one instance, Start with
-  Windows off and still off after a restart, the language setting, Quit; the pinning guide (once after a first
+  Toolbox folder made at start and checked, a folder of a newer version left alone and an older one marked anew, one
+  instance, Start with Windows off and still off after a restart, the language setting, Quit; the popup (tools, Browse…, a website, Always
+  use, Change, Routes… → Remove, gone routes, 125 % and 150 % with the keyboard alone; on Windows the "Open with"
+  list), every job it sends checked by the format's checker. Browse's dialog and Electron's `startDrag` are stood
+  in for from the test (`app.evaluate`), the browser by `FRESING_TOOLBOX_BROWSER`; the pinning guide (once after a first
   install, not at login, from the menu, Esc, "Don't show again", fits at 125 % and 150 %), a start with `--quit`.
 - `tests/windows/install-test.ps1` – GitHub's Windows machine only: builds the installer, installs it without
   questions, checks the files, Start-menu entry and autostart entry, starts the app as at login (the real
@@ -214,6 +231,7 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
   Python with `jsonschema` for the format's checker.
 - The app keeps test hooks that do nothing unless set: `FRESING_TOOLBOX_DATA` (settings folder),
   `FRESING_TOOLBOX_STATUS` (a file the app writes its state to), `FRESING_TOOLBOX_LANG_DIR` (language files),
+  `FRESING_TOOLBOX_BROWSER` (a website route writes its address to this file instead of opening the browser),
   `FRESING_TOOLBOX_FOLDER` (the Toolbox folder; `tests/helpers.js` always sets it, so a test never touches the real
   one). The format's own `TOOLBOX_HOME` is obeyed too (FORMAT.md 2).
 - **The format's code is copied, never edited.** A new format version: `node tools/copy-format.js <checkout> <tag>`,
@@ -233,4 +251,16 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
 - A chat gets push rights only to the repositories the owner's opening sentence names; with only ToolBox named,
   the lead post was read-only. A lead may not write a push permission into this file by itself – the owner
   decides it (20 Nov 2026).
+- Chromium on Linux without a UTF-8 locale (`LANG` unset, as in a bare container) silently drops a chosen file whose
+  name has a letter outside ASCII; `tests/helpers.js` starts the app with `LANG=C.UTF-8` there. GitHub's Linux has a
+  UTF-8 locale; Windows is not affected (29 Nov 2026, task 0006).
+- On GitHub's Windows machine `os.tmpdir()` is the short 8.3 form (`C:\Users\RUNNER~1\…`) and its screen is
+  1024 × 768; compare paths with `fs.realpathSync.native`, and keep windows inside the screen's free area (29 Nov 2026).
+- NSIS's `RMDir /r` goes **into** a junction or folder link and deletes what it points to. Walk a folder without
+  entering links, remove each link itself, then `RMDir /r` (task 0012, found on GitHub's Windows machine, 29 Nov 2026).
+- A repository move (1 Dec 2026): a chat opened with the old name (`smholte/ToolBox`) gets that name attached and
+  reaches the repository through GitHub's forwarding, but is refused attaching the new name (`Fresing-nl/ToolBox`).
+  Give the new address in every sentence. A web session open during a move ends; a
+  run going at that moment is cancelled. A browser's folder permission and storage belong to the site, so they do
+  not move with a Pages address.
 - More, about the format itself: `toolbox-format/CLAUDE.md`, "Things learned".

@@ -8,8 +8,8 @@ the apps of the next steps.
 
 | Step | What | Where | State |
 | --- | --- | --- | --- |
-| D | The format only, no app: tools find each other in a folder and hand files over as jobs | [`smholte/toolbox-format`](https://github.com/smholte/toolbox-format) | `v0.1` tagged, the first two tools are being connected |
-| B | A background router: drop a file, pick a tool, routes, "Open with" | here | 0.2: tray icon, drop window, installer; the Toolbox folder and a file's type |
+| D | The format only, no app: tools find each other in a folder and hand files over as jobs | [`Fresing-nl/toolbox-format`](https://github.com/Fresing-nl/toolbox-format) | `v0.2` tagged; House Planner and Fresing Render connect to it |
+| B | A background router: drop a file, pick a tool, routes, "Open with" | here | 0.4: tray icon, drop window, installer; the Toolbox folder and a file's type; asks where a file opens, remembers it; a guide to pin the icon |
 | A | The full window: web tools shown inside, a company's logo, colours and tool set | here | not started |
 
 - **CLAUDE.md** – how the work is organised (read first)
@@ -22,32 +22,43 @@ The plan for step B: [`docs/step-b-router.md`](docs/step-b-router.md).
 
 ## Install Fresing ToolBox (Windows)
 
-Version 0.2: an icon next to the clock and a drop window. Drop a file on it (or click it to choose one): it shows the
-file's name, size and type – found by its content, not its name – and which tools in the Toolbox folder take it.
-Handing files to tools comes in the next versions.
+Version 0.4: an icon next to the clock and a drop window. Drop a file on it (or click it to choose one): it shows the
+file's name, size and type – found by its content, not its name – and asks where it should open: a tool in the
+Toolbox folder that takes it, a program on your PC (Windows' own "Open with" list, or any program with Browse…) or a
+website. Tick **Always use this for …** and the next file of that type opens at once. Following what a tool does
+with the file comes in a later version.
 
-1. Open **github.com/smholte/ToolBox** → **Releases** (right-hand side) → the newest release → under **Assets**
-   click **Fresing-ToolBox-Setup-0.2.0.exe**. Your browser downloads it.
+1. Open **github.com/Fresing-nl/ToolBox** → **Releases** (right-hand side) → the newest release → under **Assets**
+   click **Fresing-ToolBox-Setup-0.4.0.exe**. Your browser downloads it.
 2. Open the downloaded file. Windows shows a blue box **"Windows protected your PC"**. This is because the installer
    is **not signed yet**: Windows does not know Fresing as a publisher and warns about every unsigned program from
    the internet. Click **More info**, check that it says *Fresing-ToolBox-Setup-…exe*, then click **Run anyway**.
    (Your browser may also ask whether to keep the file: choose **Keep**.)
-3. The installer's first screen repeats why that warning came. Click **Next**, then **Install**. It installs **for
+3. The installer's first screen (a white **Ft** on a dark strip at the left) repeats why that warning came. Click **Next**, then **Install**. It installs **for
    you only** and asks for no administrator rights. At the end leave **Run Fresing ToolBox** ticked and click
    **Finish**.
 4. **Where it is:** a small dark square with a white **Ft** next to the clock, bottom right. If you do not see it,
    click the small arrow **^** next to the clock – Windows hides new icons there at first. To keep it visible, drag
-   it from there onto the taskbar. The drop window also opens once by itself after the install.
-5. **The menu:** right-click the icon. *Open drop window* · *Start with Windows* (ticked = it starts when you log
-   in; click to switch) · *Language* · *About Fresing ToolBox* (shows the version) · *Quit*. A left click opens the
-   drop window. Drop any file on it: it shows the file's name, size, type and the tools that take it; nothing
-   happens to the file.
-6. **The Toolbox folder:** at its first start Fresing ToolBox makes the folder `C:\Users\<you>\Toolbox` where tools
+   it from there onto the taskbar. After the first install a small guide, **Put the Ft icon next to the clock**,
+   shows how in four steps; it comes once by itself, and again from the menu (*How to pin the icon…*). The drop
+   window also opens once by itself after the install.
+5. **The menu:** right-click the icon. *Open drop window* · *Routes…* (what it remembers, each with Remove) ·
+   *Start with Windows* (ticked = it starts when you log in; click to switch) · *Language* · *About Fresing ToolBox*
+   (shows the version) · *How to pin the icon…* · *Quit*. A left click opens the drop window.
+6. **Opening a file:** drop it on the drop window. It asks *Open … with*: pick a choice with the arrow keys or the
+   mouse and press **Enter** (or click **Open**); **Esc** cancels. **Add a route…** adds a program or a website.
+   A tool gets the file as a job in its inbox (a copy; your file stays where it is). A program is started with the
+   file. A website opens in your browser and the drop window shows the file to drag into the page – ToolBox never
+   uploads anything itself. After a file opened by itself, **Change** in the drop window picks again.
+7. **The Toolbox folder:** at its first start Fresing ToolBox makes the folder `C:\Users\<you>\Toolbox` where tools
    find each other, and puts its own small folder `tools\nl.fresing.toolbox` in it. If that folder is already there
-   from an older version of the toolbox format, ToolBox leaves it alone and the drop window says so in one line.
-7. **Uninstall:** Windows **Settings** → **Apps** → **Installed apps** → **Fresing ToolBox** → **⋯** → **Uninstall**.
-   It removes the app, its Start-menu entry, its start-with-Windows entry and its settings. The Toolbox folder stays
-   (other tools use it).
+   from an older version of the toolbox format, ToolBox marks it as its own version (the format's rule); if it is
+   from a **newer** version, ToolBox leaves it alone and the drop window says that ToolBox needs an update.
+8. **Uninstall:** Windows **Settings** → **Apps** → **Installed apps** → **Fresing ToolBox** → **⋯** → **Uninstall**.
+   If ToolBox is running, the uninstaller closes it by itself (no question). It removes the app, its Start-menu entry,
+   its start-with-Windows entry, its settings (with the routes) and its own folder `Toolbox\tools\nl.fresing.toolbox`.
+   The Toolbox folder itself and other tools' folders stay (other tools use them). Installing a new version over a
+   running ToolBox closes it by itself too.
 
 What it installs: the app in `C:\Users\<you>\AppData\Local\Programs\Fresing ToolBox`, a Start-menu entry
 "Fresing ToolBox", a start-with-Windows entry, its settings in `…\AppData\Roaming\Fresing ToolBox`, and the Toolbox

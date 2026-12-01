@@ -4,7 +4,7 @@
   "id": "nl.fresing.toolbox",
   "name": "Fresing ToolBox",
   "description": "Hands a file from one tool to the next: drop a file on it and it goes to the tool that takes it.",
-  "homepage": "https://github.com/smholte/ToolBox",
+  "homepage": "https://github.com/Fresing-nl/ToolBox",
   "kind": "native",
   "icon": "icon.png",
   "actions": [

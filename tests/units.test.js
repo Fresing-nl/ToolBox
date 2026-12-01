@@ -46,16 +46,18 @@ test('English is the fallback; another language overrides only its own keys', ()
 
 test('settings: defaults, saved and read back, damaged file', () => {
   const dir = tempDir('settings');
-  assert.deepEqual(settings.load(dir), { language: 'en', startWithWindows: true });
-  settings.save(dir, { language: 'nl', startWithWindows: false });
-  assert.deepEqual(settings.load(dir), { language: 'nl', startWithWindows: false });
+  const none = { own: [], defaults: {} };
+  assert.deepEqual(settings.load(dir), { language: 'en', startWithWindows: true, routes: none });
+  settings.save(dir, { language: 'nl', startWithWindows: false, routes: none });
+  assert.deepEqual(settings.load(dir), { language: 'nl', startWithWindows: false, routes: none });
   assert.deepEqual(fs.readdirSync(dir), ['settings.json'], 'no temporary file is left');
+  const defaults = Object.assign({ routes: none }, settings.DEFAULTS);
   fs.writeFileSync(path.join(dir, 'settings.json'), '[1,2]');
-  assert.deepEqual(settings.load(dir), settings.DEFAULTS);
+  assert.deepEqual(settings.load(dir), defaults);
   fs.writeFileSync(path.join(dir, 'settings.json'), '{"startWithWindows": "no", "language": 7}');
-  assert.deepEqual(settings.load(dir), settings.DEFAULTS);
+  assert.deepEqual(settings.load(dir), defaults);
   fs.writeFileSync(path.join(dir, 'settings.json'), 'not json');
-  assert.deepEqual(settings.load(dir), settings.DEFAULTS);
+  assert.deepEqual(settings.load(dir), defaults);
 });
 
 test('installer texts: escaped for NSIS, taken from en.json', () => {
