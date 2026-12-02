@@ -246,7 +246,7 @@ after 0012; `main` with 0020 merged in before the merge into `main`). Version **
 Tell me: whether the bar moves the window (step 4), and anything in House Planner that works in Edge but not in the
 window.
 
-**GitHub:** run 46791522685 (commit before the merge into `main`) – Linux green; Windows green: 63 unit/text/folder/
+**GitHub:** run 46791522685 (before the merge into `main`; the fix for the crash below was checked by the runs after it) – Linux green; Windows green: 63 unit/text/folder/
 route/profile tests, the installer built, the install test **0 failed** (app tests 22 pass / 1 skipped, window tests
 8 pass / 1 skipped against the installed app; House Planner opened at its real address; the made-up houses found again
 after the uninstall and a new install; the storage kept on purpose, nothing else left behind).
@@ -254,6 +254,9 @@ after the uninstall and a new install; the storage kept on purpose, nothing else
 **Found on GitHub's Windows machine on the way:** two runs where the installed app did not end at Quit once the window
 had been made (and the window tests then waited for it). A trial (`docs/step-a/trials/5-overlay/`, trial 5 in
 `trials/README.md`) showed it is not the window itself: a BaseWindow with and without Windows' button overlay and the
-app from the checkout all quit at once on Windows. Quit now closes the window and its pages first (guarded) and ends
-the app by force 5 s after `app.quit()` if anything still holds it; the next run passed. The exact step that held it
-was not seen – the install test now prints the app's trace (`FRESING_TOOLBOX_TRACE`) when its tests fail.
+app from the checkout all quit at once on Windows. The cause showed in the next red run on `main` (the app's trace and
+its exit code **0xC000041D**, "an exception in a user callback"): Quit destroyed the window from inside the window's
+own close event (keep running off) and from inside the tray menu's click – Windows ends the app for that, and it did
+so only now and then. Quit now destroys the window after that event has returned (`setImmediate`), and ends the app
+by force 5 s after `app.quit()` if anything still holds it. The install test prints the app's trace
+(`FRESING_TOOLBOX_TRACE`) when its tests fail.

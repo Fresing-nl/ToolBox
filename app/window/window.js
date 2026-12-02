@@ -81,7 +81,8 @@ function create(ctx) {
       if (ctx.quitting()) return;
       event.preventDefault();
       win.hide();
-      if (!ctx.settings().keepRunning) ctx.quit();
+      // Quit destroys this window: never from inside its own close event (Windows ends the app with 0xC000041D)
+      if (!ctx.settings().keepRunning) setImmediate(() => ctx.quit());
     });
     // what the tools saved is written to disk when the window goes out of sight, and before Windows ends the session
     // (shut down, restart, log off) – then the window lets itself be closed, as at Quit

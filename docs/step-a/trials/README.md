@@ -116,7 +116,7 @@ three ways, with the app's own trace of its steps (`FRESING_TOOLBOX_TRACE`).
 | A BaseWindow: plain / with a WebContentsView / with `titleBarOverlay` / both – ends after `app.quit()` | ✓ ✓ ✓ ✓ (1.0–1.6 s) | ✓ ✓ ✓ ✓ |
 | The app from the checkout, Quit at once (at login / by the user) and after 5 s | ✓ 312 / 286 / 170 ms | ✓ |
 
-The app's Quit now closes the window and its pages first (guarded, so a failure there cannot stop the rest) and ends
-the app by force 5 s after `app.quit()` if anything still holds it; with that the install test passed. Which step
-held the installed app was not seen (the trace prints only when the tests fail) – if it comes back, the install
-test's log shows the trace.
+The cause, from the install test's trace and exit code 0xC000041D ("an exception in a user callback"): Quit destroyed
+the window from inside its own close event (or the tray menu's click). On Windows that can end the app, now and then.
+Quit now destroys the window after the event has returned, and ends the app by force 5 s after `app.quit()` if
+anything still holds it.

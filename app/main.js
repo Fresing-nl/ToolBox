@@ -341,16 +341,20 @@ function quit() {
   trace('quit');
   if (state.tray && !state.tray.isDestroyed()) state.tray.destroy();
   trace('tray-gone');
-  // task 0014: the window and its pages go first
-  try {
-    if (state.window) state.window.destroy();
-  } catch (err) {
-    trace('window-error ' + (err && err.message));          // not shown
-  }
-  trace('window-gone');
   // alive.json goes first (the router runs as one copy, FORMAT.md 6.4); a slow disk does not hold up quitting.
   const closing = state.folder ? state.folder.close() : Promise.resolve();
-  Promise.race([closing, new Promise((r) => setTimeout(r, 1500))]).finally(() => {
+  // task 0014: the window and its pages go next – after the click or event that asked for Quit has returned (a window
+  // destroyed inside a menu's or its own event ends the app on Windows with 0xC000041D)
+  const windowGone = new Promise((resolve) => setImmediate(() => {
+    try {
+      if (state.window) state.window.destroy();
+    } catch (err) {
+      trace('window-error ' + (err && err.message));          // not shown
+    }
+    trace('window-gone');
+    resolve();
+  }));
+  Promise.race([Promise.all([closing, windowGone]), new Promise((r) => setTimeout(r, 1500))]).finally(() => {
     trace('app.quit');
     app.quit();
     // whatever still holds the app open after that (a page that will not close) does not keep it running
