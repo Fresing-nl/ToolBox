@@ -169,7 +169,7 @@ $ended = $second.WaitForExit(20000)
 Check $ended 'a second start ends by itself'
 $state = WaitStatus { param($st) $st.secondInstances -eq 1 -and $st.window -and $st.window.visible } 15
 Check ($state -and $state.secondInstances -eq 1 -and $state.window.visible) 'the first instance shows its window instead'
-Check ($state -and $state.window.profile -eq 'nl.fresing' -and $state.window.profileErrors.Count -eq 0) "the window has Fresing's profile
+Check ($state -and $state.window.profile -eq 'nl.fresing' -and $state.window.profileErrors.Count -eq 0) "the window has Fresing's profile"
 Check ((MainProcesses).Count -eq 1) "one instance only ($((MainProcesses).Count) running)"
 Stop-Process -Id $proc.Id -Force
 Start-Sleep -Seconds 2

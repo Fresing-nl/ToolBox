@@ -229,7 +229,7 @@ function setStartWithWindows(on) {
     pinning guide all set it here, and all three show it again. */
 function setKeepRunning(on) {
   state.settings.keepRunning = !!on;
-  saveSettings();
+  saveSettings();                  // writes the status too
   refreshMenu();
   if (state.window) state.window.refresh();
   if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.webContents.send('guide:settings-changed');
@@ -629,20 +629,32 @@ function start() {
   // only sets it when there is no such file).
   if (!settingsStore.exists(app.getPath('userData'))) settingsStore.save(app.getPath('userData'), state.settings);
   state.t = i18n.load(state.settings.language);
+
+  // Only the app's own pages are heard (task 0014, review): the drop window and the window's own page for toolbox:*,
+  // the pinning guide for guide:*. A web tool's page has no door to these anyway (no preload); this is the second lock.
+  const fromPage = (event, win) => !!win && !win.isDestroyed() && event.sender === win.webContents;
+  const gate = (ok) => ({
+    handle: (channel, fn) => ipcMain.handle(channel, (event, ...args) => (ok(event) ? fn(event, ...args) : null)),
+    on: (channel, fn) => ipcMain.on(channel, (event, ...args) => {
+      if (ok(event)) fn(event, ...args);
+    }),
+  });
+  const ownIpc = gate((event) => fromPage(event, state.dropWindow) || (!!state.window && !!state.window.shell && event.sender === state.window.shell.webContents));
+  const guideIpc = gate((event) => fromPage(event, state.guideWindow));
   autostart.sync(app, state.settings.startWithWindows);
 
-  ipcMain.handle('toolbox:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
-  ipcMain.handle('guide:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
-  ipcMain.handle('guide:keep-running', () => state.settings.keepRunning);
-  ipcMain.on('guide:set-keep-running', (event, on) => {
+  ownIpc.handle('toolbox:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
+  guideIpc.handle('guide:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
+  guideIpc.handle('guide:keep-running', () => state.settings.keepRunning);
+  guideIpc.on('guide:set-keep-running', (event, on) => {
     if (state.guideWindow && !state.guideWindow.isDestroyed() && event.sender === state.guideWindow.webContents) setKeepRunning(on === true);
   });
-  ipcMain.on('guide:close', (event, dontShowAgain) => {
+  guideIpc.on('guide:close', (event, dontShowAgain) => {
     if (dontShowAgain === true) pinGuide.setDontShowAgain(app.getPath('userData'));
     if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.close();
   });
-  ipcMain.handle('toolbox:folder', () => folderView());
-  ipcMain.handle('toolbox:dropped', async (event, files) => {
+  ownIpc.handle('toolbox:folder', () => folderView());
+  ownIpc.handle('toolbox:dropped', async (event, files) => {
     if (!Array.isArray(files)) return null;
     const list = files.slice(0, 100).map((f) => ({
       name: String(f && f.name),
@@ -656,14 +668,14 @@ function start() {
     return look(list);
   });
   const id = (v) => (v && Number.isInteger(v.file) ? v.file : -1);
-  ipcMain.handle('toolbox:open', (event, v) => openChosen({
+  ownIpc.handle('toolbox:open', (event, v) => openChosen({
     file: id(v), key: v && v.key, always: !!(v && v.always), change: !!(v && v.change),
   }));
-  ipcMain.handle('toolbox:change', async (event, v) => {
+  ownIpc.handle('toolbox:change', async (event, v) => {
     const cur = currentFile(id(v));
     return cur ? chooseView(cur, await freshTools(), cur.opened) : null;
   });
-  ipcMain.handle('toolbox:programs', async (event, v) => {
+  ownIpc.handle('toolbox:programs', async (event, v) => {
     const cur = currentFile(id(v));
     if (!cur) return null;
     const list = await programs.openWithList(cur.ext);
@@ -671,29 +683,29 @@ function start() {
     writeStatus();
     return { windows: process.platform === 'win32', failed: list === null, list: state.programList.list.map((p) => ({ name: p.name, path: p.path })) };
   });
-  ipcMain.handle('toolbox:add-program', (event, v) => {
+  ownIpc.handle('toolbox:add-program', (event, v) => {
     const cur = currentFile(id(v));
     const p = cur && state.programList.file === cur.id && Number.isInteger(v.index) ? state.programList.list[v.index] : null;
     return p ? addProgram(cur, p.path, p.name) : null;
   });
-  ipcMain.handle('toolbox:browse', (event, v) => {
+  ownIpc.handle('toolbox:browse', (event, v) => {
     const cur = currentFile(id(v));
     return cur ? browse(cur) : null;
   });
-  ipcMain.handle('toolbox:add-website', (event, v) => {
+  ownIpc.handle('toolbox:add-website', (event, v) => {
     const cur = currentFile(id(v));
     return cur ? addWebsite(cur, v.name, v.url) : null;
   });
-  ipcMain.handle('toolbox:routes', () => routesView());
-  ipcMain.handle('toolbox:remove-default', (event, type) => {
+  ownIpc.handle('toolbox:routes', () => routesView());
+  ownIpc.handle('toolbox:remove-default', (event, type) => {
     if (routes.removeDefault(state.settings.routes, type)) saveSettings();
     return routesView();
   });
-  ipcMain.handle('toolbox:remove-own', (event, routeId) => {
+  ownIpc.handle('toolbox:remove-own', (event, routeId) => {
     if (routes.removeOwn(state.settings.routes, routeId)) saveSettings();
     return routesView();
   });
-  ipcMain.on('toolbox:drag', (event, file) => startDrag(event, file));
+  ownIpc.on('toolbox:drag', (event, file) => startDrag(event, file));
 
   createTray();
   createDropWindow();

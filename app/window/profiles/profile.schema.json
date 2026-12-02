@@ -55,7 +55,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$", "maxLength": 60, "description": "The toolbox format's tool id rule (FORMAT.md 3.1): lower case, dots, no spaces." },
     "file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$", "description": "A file next to the profile; no folders." },
     "colour": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
-    "https": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 300 },
+    "https": { "type": "string", "pattern": "^https://[!-~]+$", "maxLength": 300 },
     "tool": {
       "type": "object",
       "additionalProperties": false,

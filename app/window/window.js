@@ -4,7 +4,7 @@
 // tray and the Start menu; one window – a second start brings it to the front. Closing it hides it while "Keep
 // running when the window is closed" is on (the default), and quits the app when it is off.
 const path = require('path');
-const { BaseWindow, WebContentsView, Menu, ipcMain, screen } = require('electron');
+const { BaseWindow, WebContentsView, Menu, ipcMain, screen, dialog } = require('electron');
 const profiles = require('./profile');
 const tabs = require('./tabs');
 
@@ -80,11 +80,17 @@ function create(ctx) {
     win.on('close', (event) => {
       if (ctx.quitting()) return;
       event.preventDefault();
-      if (ctx.settings().keepRunning) win.hide();
-      else ctx.quit();
+      win.hide();
+      if (!ctx.settings().keepRunning) ctx.quit();
     });
-    // Windows ends the session (shut down, restart, log off): let the window close, as at Quit
-    win.on('session-end', () => ctx.sessionEnding());
+    // what the tools saved is written to disk when the window goes out of sight, and before Windows ends the session
+    // (shut down, restart, log off) – then the window lets itself be closed, as at Quit
+    win.on('hide', flush);
+    win.on('query-session-end', flush);
+    win.on('session-end', () => {
+      flush();
+      ctx.sessionEnding();
+    });
     win.on('show', ctx.changed);
     win.on('hide', ctx.changed);
     win.on('closed', () => {
@@ -102,7 +108,45 @@ function create(ctx) {
     if (!w.win) return;
     const { width, height } = w.win.getContentBounds();
     w.shell.setBounds({ x: 0, y: 0, width, height });
-    for (const tab of w.tabs) tab.view.setBounds({ x: 0, y: BAR, width, height: Math.max(0, height - BAR) });
+    for (const tab of w.tabs) {
+      // a tool in full screen (its own fullscreen button) gets the whole window, the bar too
+      const top = tab.fullScreen ? 0 : BAR;
+      tab.view.setBounds({ x: 0, y: top, width, height: Math.max(0, height - top) });
+    }
+  }
+
+  function flush() {
+    try {
+      if (w.session) w.session.flushStorageData();
+    } catch {
+      // nothing to write
+    }
+  }
+
+  /** a tool's page has unsaved work and asks before it closes: the user decides (true: close it anyway) */
+  function leaving(tool) {
+    const t = ctx.tr();
+    const answer = dialog.showMessageBoxSync(w.win || undefined, {
+      type: 'question',
+      title: tool.name,
+      message: t('window.leave-title', { name: tool.name }),
+      detail: t('window.leave-detail'),
+      buttons: [t('window.leave-stay'), t('window.leave-close')],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    return answer === 1;
+  }
+
+  /** a tab whose page is gone (it closed itself): out of the bar and the window */
+  function gone(tab) {
+    const i = w.tabs.indexOf(tab);
+    if (i < 0) return;
+    w.tabs.splice(i, 1);
+    if (w.win) w.win.contentView.removeChildView(tab.view);
+    if (w.active === tab.tool.id) select(w.tabs.length ? w.tabs[Math.min(i, w.tabs.length - 1)].tool.id : 'tools');
+    else refresh();
   }
 
   /** to the front; `then` runs once it shows (the pinning guide comes forward with it) */
@@ -126,8 +170,8 @@ function create(ctx) {
     const tab = w.tabs.find((x) => x.tool.id === id);
     w.active = tab ? id : id === 'settings' ? 'settings' : 'tools';
     for (const x of w.tabs) x.view.setVisible(x === tab);
-    if (tab) tab.view.webContents.focus();
-    else if (w.shell) w.shell.webContents.focus();
+    if (tab && !tab.view.webContents.isDestroyed()) tab.view.webContents.focus();
+    else if (w.shell && !w.shell.webContents.isDestroyed()) w.shell.webContents.focus();
     refresh();
   }
 
@@ -136,7 +180,16 @@ function create(ctx) {
     if (!tool) return false;
     if (!w.win) show();
     if (!w.tabs.some((x) => x.tool.id === id)) {
-      const tab = tabs.makeTab({ tool, ses: ses(), toBrowser: ctx.toBrowser, onKey: key, log });
+      let tab = null;
+      tab = tabs.makeTab({
+        tool, ses: ses(), toBrowser: ctx.toBrowser, onKey: key, log,
+        onGone: () => gone(tab),
+        onFullScreen: (on) => {
+          tab.fullScreen = on;
+          layout();
+        },
+        onLeaving: () => leaving(tool),
+      });
       w.tabs.push(tab);
       w.win.contentView.addChildView(tab.view);
       layout();
@@ -145,14 +198,12 @@ function create(ctx) {
     return true;
   }
 
+  /** the tab's ×: its page may ask first (unsaved work); it leaves the bar once its page is gone */
   function closeTab(id) {
-    const i = w.tabs.findIndex((x) => x.tool.id === id);
-    if (i < 0) return;
-    const [tab] = w.tabs.splice(i, 1);
-    w.win.contentView.removeChildView(tab.view);
-    tab.view.webContents.close();
-    if (w.active === id) select(w.tabs.length ? w.tabs[Math.min(i, w.tabs.length - 1)].tool.id : 'tools');
-    else refresh();
+    const tab = w.tabs.find((x) => x.tool.id === id);
+    if (!tab) return;
+    if (tab.view.webContents.isDestroyed()) gone(tab);
+    else tab.view.webContents.close({ waitForBeforeUnload: true });
   }
 
   /** The window's keys, wherever the focus is: Ctrl+Tab and Ctrl+Shift+Tab go round Tools and the open tools,

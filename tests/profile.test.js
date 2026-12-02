@@ -54,6 +54,15 @@ const BROKEN = [
   ['a font that is not shipped', (d) => { d.look.fonts.text = 'Comic Sans MS'; }],
   ['own_routes that is not true or false', (d) => { d.own_routes = 'yes'; }],
   ['a profile that is a list', () => {}, []],
+  // where JavaScript's and Python's patterns differ (task 0014's review): a line break at the end, other spaces
+  ['an id with a line break at the end', (d) => { d.tools[0].id = 'nl.fresing.house\n'; }],
+  ['a colour with a line break at the end', (d) => { d.look.colours.bar = '#1A2027\n'; }],
+  ['a file name with a line break at the end', (d) => { d.look.mark = 'ft-app-icon.svg\n'; }],
+  ['an address with a line break at the end', (d) => { d.tools[0].url = 'https://example.com/\n'; }],
+  ['an address with U+0085', (d) => { d.tools[0].url = 'https://example.com/\u0085'; }],
+  ['an address with U+001C', (d) => { d.tools[0].url = 'https://example.com/\u001c'; }],
+  ['an address with U+FEFF', (d) => { d.tools[0].url = 'https://example.com/\ufeff'; }],
+  ['an address with a letter outside ASCII', (d) => { d.tools[0].url = 'https://exämple.com/'; }],
 ];
 
 test('Fresing\'s profile keeps every rule: the app\'s check, the schema, and the files it names', () => {

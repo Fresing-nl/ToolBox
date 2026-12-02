@@ -44,8 +44,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: pip install jsonschema==4.26.0
-      - name: Unit, text, Toolbox-folder and route tests (a file held open, a junction, the "Open with" list)
-        run: node --test --test-concurrency=1 tests/units.test.js tests/texts.test.js tests/folder.test.js tests/routes.test.js
+      - name: Unit, text, Toolbox-folder, route and profile tests (a file held open, a junction, the "Open with" list)
+        run: node --test --test-concurrency=1 tests/units.test.js tests/texts.test.js tests/folder.test.js tests/routes.test.js tests/profile.test.js
       - name: Build the installer
         run: npm run dist
       - name: Install, start, test, uninstall

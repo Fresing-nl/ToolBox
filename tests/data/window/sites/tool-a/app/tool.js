@@ -50,3 +50,8 @@ function download(name, text) {
   a.click();
   return 'started';
 }
+// unsaved work: the page asks before it closes
+function unsaved(on) {
+  window.onbeforeunload = on ? (event) => { event.preventDefault(); event.returnValue = ''; return ''; } : null;
+  return on;
+}

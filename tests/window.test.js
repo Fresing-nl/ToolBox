@@ -151,6 +151,31 @@ test('tabs: a tool opens in a tab at its address, stays loaded while another is 
     await waitFor(async () => (await status(app)).tabs.length === 1, 'B closed');
     assert.deepEqual([(await status(app)).active, (await status(app)).tabsShown], ['test.tool-a', ['test.tool-a']], 'the tab beside it shows');
     assert.equal(await page.$('#tab-test\\.tool-b'), null);
+
+    // unsaved work: the page asks before its tab closes; the user decides (Windows' question stood in for here)
+    await tabReady(app, 'test.tool-a', 'unsaved');
+    await inTab(app, 'test.tool-a', 'unsaved(true)');
+    await app.evaluate(({ dialog }) => {
+      globalThis.asked = [];
+      dialog.showMessageBoxSync = (win, o) => { globalThis.asked.push(o.message); return 0; };      // Stay
+    });
+    await page.click('#tab-test\\.tool-a .x');
+    await waitFor(() => app.evaluate(() => globalThis.asked.length === 1), 'the question');
+    assert.deepEqual(await app.evaluate(() => globalThis.asked), [fill('window.leave-title', { name: 'Tool A' })]);
+    assert.deepEqual((await status(app)).tabs, ['test.tool-a'], 'Stay: the tab stays');
+    assert.equal(await inTab(app, 'test.tool-a', 'window.keptHere'), 42, 'and its page with it');
+    await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; });               // Close anyway
+    await page.click('#tab-test\\.tool-a .x');
+    await waitFor(async () => (await status(app)).tabs.length === 0, 'Close anyway: the tab goes');
+    assert.equal((await status(app)).active, 'tools');
+
+    // a tool's page that is gone by itself (it closed itself, say): its tab leaves the bar, the keys still work
+    await app.evaluate(() => globalThis.toolbox.state.window.openTool('test.tool-b'));
+    await waitFor(async () => (await status(app)).active === 'test.tool-b', 'tool B again');
+    await app.evaluate(() => globalThis.toolbox.state.window.tab('test.tool-b').view.webContents.close());
+    await waitFor(async () => (await status(app)).tabs.length === 0, 'the gone tab out of the bar');
+    await key('control+Tab');
+    assert.equal((await status(app)).active, 'tools');
   } finally {
     await closeApp(app);
   }
@@ -176,7 +201,7 @@ test('a tool cannot leave its address or get a permission: links go to the brows
 
     const leave = async (code) => {
       await inTab(app, 'test.tool-a', code);
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 1100));      // the browser gets at most one address a second
       return inTab(app, 'test.tool-a', 'location.href');
     };
     assert.equal(await leave('document.getElementById("out").click()'), 'https://tool-a.test/app/', 'another site: stays');
@@ -196,6 +221,16 @@ test('a tool cannot leave its address or get a permission: links go to the brows
     // its own pages are fine
     await inTab(app, 'test.tool-a', 'document.getElementById("own").click()');
     await waitFor(async () => (await inTab(app, 'test.tool-a', 'location.href')) === 'https://tool-a.test/app/second.html', 'its second page');
+    // a flood of new windows: at most one a second reaches the browser
+    await inTab(app, 'test.tool-a', 'for (let i = 0; i < 20; i += 1) window.open("https://flood.test/" + i)');
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal(fs.readFileSync(browser, 'utf8').split('\n').filter((l) => l.startsWith('https://flood.test/')).length, 1);
+    // full screen (allowed): the tool gets the whole window, the bar too, and gives it back
+    const top = () => app.evaluate(() => globalThis.toolbox.state.window.tab('test.tool-a').view.getBounds().y);
+    await inTab(app, 'test.tool-a', 'document.documentElement.requestFullscreen()');
+    await waitFor(async () => (await top()) === 0, 'the tool over the whole window');
+    await inTab(app, 'test.tool-a', 'document.exitFullscreen()');
+    await waitFor(async () => (await top()) === 44, 'the bar back');
     // a tab has no Node and no door to the app
     assert.deepEqual(await inTab(app, 'test.tool-a', '[typeof require, typeof process, typeof window.tb]'), ['undefined', 'undefined', 'undefined']);
     const prefs = await app.evaluate(() => {

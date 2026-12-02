@@ -9,7 +9,7 @@
 //   writing to the clipboard, and those only for a tool of the profile.
 const fs = require('fs');
 const path = require('path');
-const { app, session, net, WebContentsView } = require('electron');
+const { app, session, WebContentsView } = require('electron');
 const { webPrefix } = require('./profile');
 
 // FRESING_TOOLBOX_TOOLS_DATA: for the tests only (the tools' storage in a folder of the test's own).
@@ -19,6 +19,8 @@ const { webPrefix } = require('./profile');
 const TEST_SITES = process.env.FRESING_TOOLBOX_TEST_SITES || '';
 const DOWNLOADS = process.env.FRESING_TOOLBOX_DOWNLOADS || '';
 const ALLOWED = new Set(['fullscreen', 'clipboard-sanitized-write']);
+const TEST_HOST = /^[a-z0-9-]+\.test$/;
+const BROWSER_EVERY_MS = 1000;      // a tool sends at most one address a second to the browser
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 /** The tools' storage folder: beside the app's data, never inside it. Windows: %LOCALAPPDATA%\Fresing ToolBox tools. */
@@ -64,7 +66,7 @@ function toolsSession({ profilePrefixes, log }) {
   if (TEST_SITES) {
     ses.protocol.handle('https', (request) => {
       const u = new URL(request.url);
-      if (!u.hostname.endsWith('.test')) return net.fetch(request, { bypassCustomProtocolHandlers: true });
+      if (!TEST_HOST.test(u.hostname)) return ses.fetch(request, { bypassCustomProtocolHandlers: true });
       const root = path.join(TEST_SITES, u.hostname.slice(0, -5));
       const file = path.join(root, decodeURIComponent(u.pathname).replace(/\/$/, '/index.html'));
       if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return new Response('', { status: 404 });
@@ -75,8 +77,10 @@ function toolsSession({ profilePrefixes, log }) {
 }
 
 /** A tab for a web tool of the profile. `toBrowser(url)` opens an address in the browser; `onKey(input)` hears the
-    window's keys first (Ctrl+Tab, Ctrl+1…9) and returns true when it took one. */
-function makeTab({ tool, ses, toBrowser, onKey, log }) {
+    window's keys first (Ctrl+Tab, Ctrl+1…9) and returns true when it took one; `onGone()` hears that the tab's page
+    is gone (it closed itself); `onFullScreen(on)` that it asks for the whole window; `onLeaving()` asks the user
+    whether a page with unsaved work may close (true: close it). */
+function makeTab({ tool, ses, toBrowser, onKey, log, onGone = () => {}, onFullScreen = () => {}, onLeaving = () => true }) {
   const prefix = webPrefix(tool.url);
   const view = new WebContentsView({
     webPreferences: {
@@ -91,20 +95,39 @@ function makeTab({ tool, ses, toBrowser, onKey, log }) {
     },
   });
   const wc = view.webContents;
+  let lastBrowser = 0;
+  const outside = (url) => {
+    if (!isHttps(url)) return 'refused';
+    const now = Date.now();
+    if (now - lastBrowser < BROWSER_EVERY_MS) return 'too-often';
+    lastBrowser = now;
+    toBrowser(url);
+    return 'browser';
+  };
   const leave = (event, url) => {
     if (startsWith(url, prefix)) return;
     event.preventDefault();
-    log({ navigation: url, answer: isHttps(url) ? 'browser' : 'refused' });
-    if (isHttps(url)) toBrowser(url);
+    log({ navigation: url, answer: outside(url) });
   };
   wc.on('will-navigate', (event) => leave(event, event.url));
   wc.on('will-redirect', (event) => {
     if (event.isMainFrame) leave(event, event.url);
   });
   wc.setWindowOpenHandler(({ url }) => {
-    log({ newWindow: url, answer: isHttps(url) ? 'browser' : 'refused' });
-    if (isHttps(url)) toBrowser(url);
+    log({ newWindow: url, answer: outside(url) });
     return { action: 'deny' };
+  });
+  // a page that has unsaved work asks before it closes (the tab's ×, Quit): the user decides
+  wc.on('will-prevent-unload', (event) => {
+    if (onLeaving()) event.preventDefault();
+  });
+  wc.on('destroyed', () => onGone());
+  wc.on('enter-html-full-screen', () => onFullScreen(true));
+  wc.on('leave-html-full-screen', () => onFullScreen(false));
+  // Web Bluetooth: never a device chosen for the page
+  wc.on('select-bluetooth-device', (event, devices, callback) => {
+    event.preventDefault();
+    callback('');
   });
   wc.on('before-input-event', (event, input) => {
     if (onKey(input)) event.preventDefault();
