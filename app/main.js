@@ -340,14 +340,14 @@ function quit() {
   state.quitAsked = true;
   trace('quit');
   if (state.tray && !state.tray.isDestroyed()) state.tray.destroy();
-  trace('tray gone');
+  trace('tray-gone');
   // task 0014: the window and its pages go first
   try {
     if (state.window) state.window.destroy();
   } catch (err) {
-    trace('window: ' + (err && err.message));
+    trace('window-error ' + (err && err.message));          // not shown
   }
-  trace('window gone');
+  trace('window-gone');
   // alive.json goes first (the router runs as one copy, FORMAT.md 6.4); a slow disk does not hold up quitting.
   const closing = state.folder ? state.folder.close() : Promise.resolve();
   Promise.race([closing, new Promise((r) => setTimeout(r, 1500))]).finally(() => {
@@ -652,7 +652,7 @@ async function connectFolder() {
 }
 
 function start() {
-  trace('start ' + process.pid + ' ' + process.argv.slice(1).join(' '));
+  trace('start ' + process.pid + ' ' + process.argv.slice(1).join(' '));        // not shown
   app.setAppUserModelId(autostart.APP_ID);
   state.settings = settingsStore.load(app.getPath('userData'));
   // The settings file marks that the app has run: from now on it alone owns "Start with Windows" (the installer
@@ -763,7 +763,7 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
       return;
     }
     state.secondInstances += 1;
-    trace('second start');
+    trace('second-start');
     if (state.t) showWindow();
     writeStatus();
   });
@@ -774,7 +774,7 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
     state.quitting = true;
   });
   app.on('will-quit', () => trace('will-quit'));
-  app.on('quit', () => trace('quit event'));
+  app.on('quit', () => trace('quit-event'));
   app.whenReady().then(start);
 }
 
