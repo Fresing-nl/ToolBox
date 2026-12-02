@@ -29,7 +29,7 @@ website. Tick **Always use this for …** and the next file of that type opens a
 with the file comes in a later version.
 
 1. Open **github.com/Fresing-nl/ToolBox** → **Releases** (right-hand side) → the newest release → under **Assets**
-   click **Fresing-ToolBox-Setup-0.4.0.exe**. Your browser downloads it.
+   click **Fresing-ToolBox-Setup-0.4.1.exe**. Your browser downloads it.
 2. Open the downloaded file. Windows shows a blue box **"Windows protected your PC"**. This is because the installer
    is **not signed yet**: Windows does not know Fresing as a publisher and warns about every unsigned program from
    the internet. Click **More info**, check that it says *Fresing-ToolBox-Setup-…exe*, then click **Run anyway**.

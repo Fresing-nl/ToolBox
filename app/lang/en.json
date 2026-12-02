@@ -83,7 +83,7 @@
   "routes.remove": "Remove",
   "routes.close": "Close",
   "guide.title": "Put the Ft icon next to the clock",
-  "guide.intro": "Windows puts a new icon under the ^ arrow next to the clock, out of sight. These steps bring it out, so you can drop files on ToolBox with one click.",
+  "guide.intro": "Windows puts a new icon under the ^ arrow next to the clock, out of sight. These steps bring it out, so ToolBox is one click away: it opens the drop window, where you can drop a file.",
   "guide.step-count": "Step {n} of {count}",
   "guide.step-1": "Right-click an empty spot on the taskbar, then click Taskbar settings.",
   "guide.step-2": "Settings opens at Personalization › Taskbar. Click Other system tray icons to fold it out (scroll down if you do not see it).",

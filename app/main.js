@@ -22,7 +22,7 @@ const ICONS = path.join(__dirname, 'icons');
 if (process.env.FRESING_TOOLBOX_DATA) app.setPath('userData', process.env.FRESING_TOOLBOX_DATA);
 const STATUS_FILE = process.env.FRESING_TOOLBOX_STATUS || '';
 // The drop window's size, with room for the popup (task 0006).
-const DROP_SIZE = { width: 440, height: 460 };
+const DROP_SIZE = { width: 440, height: 620 };   // 0020: "Add a route" shows at least 5 programs; clamped to the screen
 // For the tests only: a website route writes its address to this file instead of opening the browser.
 const BROWSER_FILE = process.env.FRESING_TOOLBOX_BROWSER || '';
 // A start with --quit (the installer and uninstaller do that, task 0012) asks the running copy to quit as Quit in its
@@ -182,15 +182,23 @@ function showDropWindow() {
   folderChanged();
   const win = state.dropWindow && !state.dropWindow.isDestroyed() ? state.dropWindow : createDropWindow();
   fitOnScreen(win);
-  if (win.webContents.isLoading()) {
-    win.once('ready-to-show', () => {
-      win.show();
-      win.focus();
-    });
-  } else {
+  const front = () => {
     win.show();
     win.focus();
-  }
+    raiseGuide();   // task 0020: the pinning guide, when open, comes forward with it – on top where they overlap
+  };
+  if (win.webContents.isLoading()) win.once('ready-to-show', front);
+  else front();
+}
+
+/** the pinning guide, if it is open (behind other windows or minimised), to the front; neither moved nor resized */
+function raiseGuide() {
+  const g = state.guideWindow;
+  if (!g || g.isDestroyed()) return;
+  if (g.isMinimized()) g.restore();
+  g.show();
+  g.moveTop();
+  g.focus();
 }
 
 function setStartWithWindows(on) {
