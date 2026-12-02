@@ -3,6 +3,8 @@
 // small drop window that shows a dropped file's type and the tools that take it (task 0005). Handing files to tools
 // comes in tasks 0006–0007.
 // Task 0006: the popup that asks where a file opens, the routes, "Always use", Routes… in the tray menu.
+// Task 0014: the Fresing ToolBox window (app/window/): opened from the tray, the Start menu and a second start; the
+// setting "Keep running when the window is closed" in the window's Settings, the tray menu and the pinning guide.
 
 const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, nativeImage, screen } = require('electron');
 const { shell } = require('electron');
@@ -15,6 +17,7 @@ const { RouterFolder, folderPath, TF } = require('./toolbox');
 const routes = require('./routes');
 const programs = require('./programs');
 const pinGuide = require('./pin-guide');
+const toolWindow = require('./window/window');
 
 const ICONS = path.join(__dirname, 'icons');
 
@@ -23,7 +26,8 @@ if (process.env.FRESING_TOOLBOX_DATA) app.setPath('userData', process.env.FRESIN
 const STATUS_FILE = process.env.FRESING_TOOLBOX_STATUS || '';
 // The drop window's size, with room for the popup (task 0006).
 const DROP_SIZE = { width: 440, height: 460 };
-// For the tests only: a website route writes its address to this file instead of opening the browser.
+// For the tests only: a website route writes its address to this file instead of opening the browser (and so do the
+// window's links to the browser, and "Open folder", as "folder:<path>").
 const BROWSER_FILE = process.env.FRESING_TOOLBOX_BROWSER || '';
 // A start with --quit (the installer and uninstaller do that, task 0012) asks the running copy to quit as Quit in its
 // menu does, and ends at once; with no copy running it does nothing.
@@ -46,6 +50,7 @@ const state = {
   programList: { file: 0, list: [] },   // the "Open with" list last shown, and the file it was for
   fileCount: 0,
   guideWindow: null,
+  window: null,        // the Fresing ToolBox window (task 0014)
 };
 
 function writeStatus() {
@@ -74,6 +79,8 @@ function writeStatusFile() {
     lastDrag: state.lastDrag,
     routes: state.settings ? state.settings.routes : null,
     guideVisible: !!state.guideWindow && !state.guideWindow.isDestroyed() && state.guideWindow.isVisible(),
+    keepRunning: state.settings ? state.settings.keepRunning : null,
+    window: state.window ? state.window.status() : null,
   };
   fs.writeFileSync(STATUS_FILE + '.tmp', JSON.stringify(status, null, 2));
   // Windows refuses the rename while a reader has the file open: try a few times.
@@ -105,9 +112,17 @@ function buildMenu() {
     click: () => setLanguage(lang.code),
   }));
   return Menu.buildFromTemplate([
+    { id: 'window', label: t('menu.window'), click: () => showWindow() },
     { id: 'open', label: t('menu.open'), click: () => showDropWindow() },
     { id: 'routes', label: t('menu.routes'), click: () => showRoutes() },
     { type: 'separator' },
+    {
+      id: 'keep-running',
+      label: t('menu.keep-running'),
+      type: 'checkbox',
+      checked: state.settings.keepRunning,
+      click: (item) => setKeepRunning(item.checked),
+    },
     {
       id: 'autostart',
       label: t('menu.autostart'),
@@ -133,7 +148,7 @@ function refreshMenu() {
 
 function createTray() {
   state.tray = new Tray(trayImage());
-  state.tray.on('click', () => showDropWindow());
+  state.tray.on('click', () => showWindow());
   refreshMenu();
 }
 
@@ -198,7 +213,18 @@ function setStartWithWindows(on) {
   settingsStore.save(app.getPath('userData'), state.settings);
   autostart.apply(app, state.settings.startWithWindows);
   refreshMenu();
+  if (state.window) state.window.refresh();
   writeStatus();
+}
+
+/** "Keep Fresing ToolBox running when the window is closed" (task 0014): the window's Settings, the tray menu and the
+    pinning guide all set it here, and all three show it again. */
+function setKeepRunning(on) {
+  state.settings.keepRunning = !!on;
+  saveSettings();
+  refreshMenu();
+  if (state.window) state.window.refresh();
+  if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.webContents.send('guide:settings-changed');
 }
 
 function setLanguage(code) {
@@ -211,6 +237,7 @@ function setLanguage(code) {
     state.dropWindow.webContents.send('toolbox:texts-changed');
   }
   if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.webContents.send('guide:texts-changed');
+  if (state.window) state.window.refresh();
   writeStatus();
 }
 
@@ -240,7 +267,7 @@ function showAbout() {
 // ---------------------------------------------------------------- the pinning guide (task 0012)
 // Windows 11 puts a new tray icon under ^; only the user can bring it out next to the clock. A small window shows how,
 // by itself once after the first install (app/pin-guide.js), and from the tray menu.
-const GUIDE_HEIGHT = 470;
+const GUIDE_HEIGHT = 506;           // task 0014: 470 + the line "Keep running when the window is closed"
 
 function showGuide() {
   if (state.guideWindow && !state.guideWindow.isDestroyed()) {
@@ -248,7 +275,7 @@ function showGuide() {
     state.guideWindow.focus();
     return state.guideWindow;
   }
-  // 520 × 470 fits a 1366 × 768 screen at 125 % and a 1920 × 1080 screen at 150 %; on a smaller screen the window
+  // 520 × 506 fits a 1366 × 768 screen at 125 % and a 1920 × 1080 screen at 150 %; on a smaller screen the window
   // is made lower and its page scrolls (the buttons stay at the foot).
   const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
   const win = new BrowserWindow({
@@ -305,6 +332,7 @@ function folderView() {
 
 function folderChanged() {
   if (state.dropWindow && !state.dropWindow.isDestroyed()) state.dropWindow.webContents.send('toolbox:folder-changed');
+  if (state.window) state.window.refresh();
 }
 
 /** What the drop window shows about a dropped or chosen file: the first one that is not a folder. */
@@ -394,6 +422,48 @@ async function openWebsite(url) {
     return;
   }
   await shell.openExternal(url);
+}
+
+// ---------------------------------------------------------------- the window (task 0014)
+/** an https address the window sends to the browser (a link out of a tool, "Get it") */
+function toBrowser(url) {
+  if (!/^https:\/\//i.test(url)) return;
+  openWebsite(url).catch(() => {});
+}
+
+function openFolder() {
+  const p = folderPath();
+  if (BROWSER_FILE) fs.appendFileSync(BROWSER_FILE, 'folder:' + p + '\n');
+  else shell.openPath(p).catch(() => {});
+}
+
+function windowContext() {
+  return {
+    tr: () => state.t,
+    languages: () => i18n.listLanguages(),
+    settings: () => state.settings,
+    version: app.getVersion(),
+    icon: path.join(ICONS, 'app_256px.png'),
+    quitting: () => state.quitting,
+    quit: () => quit(),
+    changed: () => writeStatus(),
+    toBrowser,
+    openFolder,
+    openDropWindow: () => showDropWindow(),
+    setLanguage,
+    setStartWithWindows,
+    setKeepRunning,
+    folderView,
+    folderTools: () => freshTools(),
+    routesView,
+  };
+}
+
+function showWindow() {
+  if (!state.window) state.window = toolWindow.create(windowContext());
+  state.window.show();
+  writeStatus();
+  return state.window;
 }
 
 /** Hand the file over as the choice says: a job for a tool, a program started with it, a website opened. */
@@ -550,6 +620,10 @@ function start() {
 
   ipcMain.handle('toolbox:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
   ipcMain.handle('guide:texts', () => ({ texts: state.t.all(), locale: state.t.locale }));
+  ipcMain.handle('guide:keep-running', () => state.settings.keepRunning);
+  ipcMain.on('guide:set-keep-running', (event, on) => {
+    if (state.guideWindow && !state.guideWindow.isDestroyed() && event.sender === state.guideWindow.webContents) setKeepRunning(on === true);
+  });
   ipcMain.on('guide:close', (event, dontShowAgain) => {
     if (dontShowAgain === true) pinGuide.setDontShowAgain(app.getPath('userData'));
     if (state.guideWindow && !state.guideWindow.isDestroyed()) state.guideWindow.close();
@@ -610,8 +684,8 @@ function start() {
 
   createTray();
   createDropWindow();
-  // Started by Windows at login: stay in the tray. Started by the user: show the drop window.
-  if (!process.argv.includes('--autostart')) showDropWindow();
+  // Started by Windows at login: stay in the tray. Started by the user (the Start menu): show the window.
+  if (!process.argv.includes('--autostart')) showWindow();
   // Once after the first install, at the first start by the user (not at login): how to pin the icon.
   if (pinGuide.due(app.getPath('userData'))) {
     pinGuide.shown(app.getPath('userData'));
@@ -634,7 +708,7 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
       return;
     }
     state.secondInstances += 1;
-    if (state.t) showDropWindow();
+    if (state.t) showWindow();
     writeStatus();
   });
   // The app lives in the tray: closing every window does not end it.
@@ -646,5 +720,5 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
 }
 
 // For the tests (they run the app through Playwright): the parts they look at.
-globalThis.toolbox = { state, aboutTexts, setLanguage, setStartWithWindows, showDropWindow, quit, showGuide };
-Object.assign(globalThis.toolbox, { showRoutes, saveSettings });
+globalThis.toolbox = { state, aboutTexts, setLanguage, setStartWithWindows, showDropWindow, quit, showGuide, showWindow, setKeepRunning };
+Object.assign(globalThis.toolbox, { showRoutes, saveSettings, routes });

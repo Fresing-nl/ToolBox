@@ -31,6 +31,12 @@ function env(opts = {}) {
   if (opts.langDir) e.FRESING_TOOLBOX_LANG_DIR = opts.langDir;
   if (opts.browser) e.FRESING_TOOLBOX_BROWSER = opts.browser;
   Object.assign(e, opts.env || {});
+  // The web tools' storage (task 0014): from a checkout always a folder of the test's own; the installed app keeps
+  // its real one unless the test names one.
+  if (opts.toolsData) e.FRESING_TOOLBOX_TOOLS_DATA = opts.toolsData;
+  else if (!process.env.TOOLBOX_EXE) e.FRESING_TOOLBOX_TOOLS_DATA = tempDir('tools-data');
+  if (opts.profile) e.FRESING_TOOLBOX_PROFILE = opts.profile;
+  if (opts.sites) e.FRESING_TOOLBOX_TEST_SITES = opts.sites;
   // Never the real Toolbox folder of the machine the tests run on: one of the test's own, or a new empty one.
   e.FRESING_TOOLBOX_FOLDER = opts.folder || path.join(tempDir('folder'), 'Toolbox');
   delete e.TOOLBOX_HOME;

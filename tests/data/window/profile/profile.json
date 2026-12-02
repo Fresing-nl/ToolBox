@@ -1,0 +1,20 @@
+{
+  "format": "fresing-toolbox-profile",
+  "version": 1,
+  "id": "test.made-up",
+  "name": "Made-up",
+  "window_title": "Made-up ToolBox",
+  "look": {
+    "mark": "ft-app-icon.svg",
+    "colours": {
+      "bar": "#202830", "ground": "#F0F2F4", "surface": "#FFFFFF", "text": "#222222",
+      "muted": "#5B6670", "line": "#D3D9DE", "accent": "#479B29"
+    }
+  },
+  "tools": [
+    { "id": "test.tool-a", "name": "Tool A", "line": "A made-up web tool", "kind": "web", "icon": "ft-app-icon.svg", "url": "https://tool-a.test/app/" },
+    { "id": "test.tool-b", "name": "Tool B", "kind": "web", "url": "https://tool-b.test/" },
+    { "id": "test.program", "name": "Made-up program", "kind": "program", "download": "https://tool-c.test/download/" },
+    { "id": "test.coming", "name": "Coming tool", "kind": "web", "state": "coming" }
+  ]
+}

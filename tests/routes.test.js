@@ -58,9 +58,9 @@ test('routes are saved and read back with the settings', () => {
 test('a damaged settings file, or one from an older version, still loads; what can be used is kept', () => {
   const dir = tempDir('routes-damaged');
   const file = path.join(dir, settings.FILE);
-  // 0.2.0 wrote no routes
+  // 0.2.0 wrote no routes; before 0.5.0 no keepRunning (task 0014: on)
   fs.writeFileSync(file, JSON.stringify({ language: 'en', startWithWindows: false }));
-  assert.deepEqual(settings.load(dir), { language: 'en', startWithWindows: false, routes: { own: [], defaults: {} } });
+  assert.deepEqual(settings.load(dir), { language: 'en', startWithWindows: false, keepRunning: true, routes: { own: [], defaults: {} } });
   const good = { id: 'a1b2c3', kind: 'program', name: 'Viewer', path: 'C:\\Programs\\Viewer\\Viewer.exe', types: ['step', 'BAD', 7, 'step'] };
   fs.writeFileSync(file, JSON.stringify({
     language: 'en', startWithWindows: true,

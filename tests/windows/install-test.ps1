@@ -1,9 +1,11 @@
-# Fresing ToolBox – the install test on GitHub's Windows machine (tasks 0004, 0005, 0012). Windows only.
+# Fresing ToolBox – the install test on GitHub's Windows machine (tasks 0004, 0005, 0012, 0014). Windows only.
 # Installs the built installer without questions (/S), checks what it installed, starts the app as Windows would at
 # login, starts it a second time, shows the pinning guide once, closes it with --quit, runs the app tests against the
 # installed app, installs again over the running app, uninstalls it while it runs and checks that nothing is left
 # behind but the shared Toolbox folder (and another tool's folder in it); then once more with a linked tools folder,
-# which the uninstaller must leave alone. Ends with the number of failed checks as its exit code.
+# which the uninstaller must leave alone. The window (task 0014): its tests against the installed app, and the web
+# tools' storage (a made-up house in a stand-in tool and in House Planner at its real address) found again after an
+# uninstall and a new install. Ends with the number of failed checks as its exit code.
 $ErrorActionPreference = 'Stop'
 $started = Get-Date
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
@@ -20,6 +22,7 @@ $status = Join-Path $env:RUNNER_TEMP 'toolbox-status.json'
 $toolbox = Join-Path $env:USERPROFILE 'Toolbox'
 $routerFolder = Join-Path $toolbox 'tools\nl.fresing.toolbox'
 $guideMarker = Join-Path $appData 'show-pin-guide'
+$toolsData = Join-Path $env:LOCALAPPDATA 'Fresing ToolBox tools'     # the web tools' storage (task 0014)
 $script:failed = 0
 
 function Check([bool]$ok, [string]$what) {
@@ -121,6 +124,7 @@ function Snapshot {
 Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
 Check (-not (Test-Path $installDir)) 'not installed before the test'
 Check (-not (Test-Path $toolbox)) 'no Toolbox folder before the test'
+Check (-not (Test-Path $toolsData)) 'no storage of web tools before the test'
 $before = Snapshot
 
 # 1. Install, for this user only, without questions.
@@ -159,12 +163,13 @@ Check (Test-Path (Join-Path $toolbox 'tools\nl.fresing.toolbox\alive.json')) 'al
 python (Join-Path $root 'tests\format-checker\check.py') $toolbox
 Check ($LASTEXITCODE -eq 0) "the format's checker passes the folder the installed app made"
 
-# A second start ends at once and brings up the first one's drop window.
+# A second start (as from the Start menu) ends at once and brings up the first one's window (task 0014).
 $second = Start-Process -FilePath $exe -PassThru
 $ended = $second.WaitForExit(20000)
 Check $ended 'a second start ends by itself'
-$state = WaitStatus { param($st) $st.secondInstances -eq 1 -and $st.dropWindowVisible } 15
-Check ($state -and $state.secondInstances -eq 1 -and $state.dropWindowVisible) 'the first instance shows its drop window instead'
+$state = WaitStatus { param($st) $st.secondInstances -eq 1 -and $st.window -and $st.window.visible } 15
+Check ($state -and $state.secondInstances -eq 1 -and $state.window.visible) 'the first instance shows its window instead'
+Check ($state -and $state.window.profile -eq 'nl.fresing' -and $state.window.profileErrors.Count -eq 0) "the window has Fresing's profile
 Check ((MainProcesses).Count -eq 1) "one instance only ($((MainProcesses).Count) running)"
 Stop-Process -Id $proc.Id -Force
 Start-Sleep -Seconds 2
@@ -191,14 +196,29 @@ Check ($code -eq 0 -and $proc.WaitForExit(15000)) 'quit again'
 $code = QuitApp
 Check ($code -eq 0 -and (MainProcesses).Count -eq 0) '--quit with nothing running ends and starts nothing'
 
-# 3. The app tests, against the installed app: menu, drop window, one instance, the switch in the registry, Quit.
+# 3. The app tests, against the installed app: menu, drop window, one instance, the switch in the registry, Quit;
+# and the window's tests (task 0014): tabs, a stand-in tool's safety, the close setting, House Planner's address.
 $env:TOOLBOX_EXE = $exe
 Push-Location $root
 node --test --test-concurrency=1 tests/app.test.js
 $code = $LASTEXITCODE
+node --test --test-concurrency=1 tests/window.test.js
+$windowCode = $LASTEXITCODE
 Pop-Location
 Remove-Item env:TOOLBOX_EXE
 Check ($code -eq 0) 'the app tests pass against the installed app'
+Check ($windowCode -eq 0) "the window's tests pass against the installed app"
+
+# 3a. The web tools' storage (task 0014): a made-up house saved in a stand-in tool and in House Planner, opened at
+# its real address in the window; found again after the uninstall below and a new install (step 5).
+$env:TOOLBOX_EXE = $exe
+Push-Location $root
+node tests/windows/tools-storage.js save
+$code = $LASTEXITCODE
+Pop-Location
+Remove-Item env:TOOLBOX_EXE
+Check ($code -eq 0) 'made-up houses saved in the window (stand-in tool, House Planner)'
+Check (Test-Path $toolsData) "the web tools' storage is beside the app's data: $toolsData"
 Check ((MainProcesses).Count -eq 0) 'Quit leaves no process'
 Check ((RegValue $runKey $runName) -ne $null) 'Start with Windows is on again after the app tests'
 
@@ -267,6 +287,7 @@ Check ((RegValue $runKey $runName) -eq $null) 'the Start with Windows entry is g
 Check ((RegValue $approvedKey $runName) -eq $null) 'no Task Manager note about it is left'
 Check (@(UninstallEntries 'HKCU').Count -eq 0) 'the entry in Settings > Apps is gone'
 Check (-not (Test-Path $appData)) "the app's own data folder is gone"
+Check (Test-Path $toolsData) "the web tools' storage stays (the houses saved in the window)"
 Check (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'fresing-toolbox-updater'))) "the installer's own copy for updates is gone"
 Check ((MainProcesses).Count -eq 0) 'no process left'
 # The Toolbox folder is shared by every tool and stays; the router's own tool folder goes with it (FORMAT.md 2, task
@@ -285,9 +306,12 @@ $new = @($after | Where-Object { $before -notcontains $_ })
 # could be ours: a name with Fresing, ToolBox or Electron in it, or a GUID-named key (electron-builder's install key).
 # The app tests of task 0006 write made-up "Open with" entries (.tbsix, tb-echo-*.exe) and remove them again.
 $ours = '(?i)fresing|toolbox|electron|tbsix|tb-echo|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-$left = @($new | Where-Object { $_ -match $ours })
+# The web tools' storage stays on purpose (task 0014): the houses saved in House Planner in the window.
+$kept = "file: $toolsData"
+$left = @($new | Where-Object { $_ -match $ours -and $_ -ne $kept })
 foreach ($l in $new) {
-  if ($l -match $ours) { Write-Host "      left behind: $l" } else { Write-Host "      new, not ours (ignored): $l" }
+  if ($l -eq $kept) { Write-Host "      kept on purpose: $l" }
+  elseif ($l -match $ours) { Write-Host "      left behind: $l" } else { Write-Host "      new, not ours (ignored): $l" }
 }
 Check ($left.Count -eq 0) "nothing of ours is left behind ($($left.Count) items)"
 
@@ -295,6 +319,14 @@ Check ($left.Count -eq 0) "nothing of ours is left behind ($($left.Count) items)
 # as the app does (task 0012).
 $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
 Check ($p.ExitCode -eq 0) "installed again for the link case (got $($p.ExitCode))"
+# … and the houses saved in the window before the uninstall are there again (task 0014).
+$env:TOOLBOX_EXE = $exe
+Push-Location $root
+node tests/windows/tools-storage.js find
+$code = $LASTEXITCODE
+Pop-Location
+Remove-Item env:TOOLBOX_EXE
+Check ($code -eq 0) 'after an uninstall and a new install the window finds the made-up houses again'
 $elsewhere = Join-Path $env:RUNNER_TEMP 'toolbox-tools-elsewhere'
 Move-Item (Join-Path $toolbox 'tools') $elsewhere
 New-Item -ItemType Directory -Force (Join-Path $elsewhere 'nl.fresing.toolbox') | Out-Null
