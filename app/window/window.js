@@ -83,6 +83,8 @@ function create(ctx) {
       if (ctx.settings().keepRunning) win.hide();
       else ctx.quit();
     });
+    // Windows ends the session (shut down, restart, log off): let the window close, as at Quit
+    win.on('session-end', () => ctx.sessionEnding());
     win.on('show', ctx.changed);
     win.on('hide', ctx.changed);
     win.on('closed', () => {

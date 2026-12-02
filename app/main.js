@@ -455,6 +455,9 @@ function windowContext() {
     icon: path.join(ICONS, 'app_256px.png'),
     quitting: () => state.quitting,
     quit: () => quit(),
+    sessionEnding: () => {
+      state.quitting = true;
+    },
     changed: () => writeStatus(),
     toBrowser,
     openFolder,
