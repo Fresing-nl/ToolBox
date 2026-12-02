@@ -354,7 +354,8 @@ function fitOnScreen(win) {
     const { screen } = require('electron');
     const b = win.getBounds();
     const a = screen.getDisplayMatching(b).workArea;
-    const height = Math.min(DROP_SIZE.height, a.height);
+    // 2 points of margin: at 125 % Windows rounds a window as high as the screen's free area up by one
+    const height = Math.min(DROP_SIZE.height, a.height - 2);
     const width = Math.min(DROP_SIZE.width, a.width);
     // placed by the size Windows reports: at 125 % it rounds 460 points up to 461
     const x = Math.max(a.x, Math.min(b.x, a.x + a.width - Math.min(Math.max(width, b.width), a.width)));
