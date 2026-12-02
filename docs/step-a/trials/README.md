@@ -104,3 +104,19 @@ has `é`; with `LANG=C.UTF-8` it works. Windows needs nothing.
 
 **Still a guess:** a real drag from Windows Explorer (it ends in the same renderer path); the router's popup itself
 (0006) – here a stand-in that records the paths.
+
+## 5 – Does closing the window hang the app on Windows? **No – not the window itself** (task 0014)
+
+`5-overlay/`. Found while building A1: on GitHub's Windows machine the installed app stopped answering at Quit with
+the window made (two runs). `run.js` quits a bare `BaseWindow` four ways; `quit.js` quits the app from the checkout
+three ways, with the app's own trace of its steps (`FRESING_TOOLBOX_TRACE`).
+
+| Check | GitHub Windows (2 Dec 2026) | Web machine |
+| --- | --- | --- |
+| A BaseWindow: plain / with a WebContentsView / with `titleBarOverlay` / both – ends after `app.quit()` | ✓ ✓ ✓ ✓ (1.0–1.6 s) | ✓ ✓ ✓ ✓ |
+| The app from the checkout, Quit at once (at login / by the user) and after 5 s | ✓ 312 / 286 / 170 ms | ✓ |
+
+The app's Quit now closes the window and its pages first (guarded, so a failure there cannot stop the rest) and ends
+the app by force 5 s after `app.quit()` if anything still holds it; with that the install test passed. Which step
+held the installed app was not seen (the trace prints only when the tests fail) – if it comes back, the install
+test's log shows the trace.
