@@ -109,11 +109,12 @@ web, release and API addresses; GitHub Pages it does not (the format's trial pag
 `Fresing-nl/toolbox-format` keeps a `CLAUDE.md` of its own with the rules that belong to it (its tests, its "things
 learned"). A worker in that repository reads both.
 
-**Layout of this repository** (tasks 0004, 0005, 0006):
+**Layout of this repository** (tasks 0004, 0005, 0006, 0012, 0014):
 
 | Folder | Holds |
 | --- | --- |
 | `app/` | the router (Electron, plain JavaScript, no build step): `main.js` (tray, menu, drop window, one instance), `autostart.js` (Windows only), `i18n.js`, `settings.js`, `format.js` (sizes, placeholders), the drop window (`drop.html`, `drop.js`, `drop.css`, `preload.js`), `icons/` (made by `tools/make_icons.py`); the Toolbox folder: `toolbox.js` (finds or makes the folder, the router's manifest `toolbox-manifest.json`, alive.json, the tools, a dropped file's type) and `folder.js` (the adapter: browser-like folder handles over `fs`); the routes (task 0006): `routes.js` (stored in the settings, the popup's choices), `programs.js` (Windows' "Open with" list through `openwith.ps1`, Windows only; starting a program with a file); the pinning guide (task 0012): `pin-guide.js` (when it shows by itself) and `guide/` (its window: `guide.html`, `page.js`, `guide.css`, `preload.js`, and the pictures `step-<n>.svg` with `pictures.js`, made by `tools/make_pictures.py`) |
+| `app/window/` | the window (task 0014, step A): `window.js` (one `BaseWindow`, the window's own page and one `WebContentsView` per open web tool; the bar's keys; closing hides or quits), `tabs.js` (the tools' session in a folder of its own outside the app's data – `%LOCALAPPDATA%\Fresing ToolBox tools`, which the uninstaller leaves – the navigation lock and the permission rules), `profile.js` (reads and checks the profile), the window's own page (`shell.html`, `shell.js`, `shell.css`, `preload.js`); `profiles/` (`profile.schema.json` and Fresing's profile `fresing/` with the files it names); `brand/` (the logo and IBM Plex with its licence, **copied unchanged**, `SOURCE.md` names each) |
 | `app/vendor/toolbox-format/` | the format's `toolbox-folder.js`, **copied unchanged** with its licence and `SOURCE.md` (the commit) by `tools/copy-format.js`; never edited here |
 | `app/lang/` | every text the user sees: one file per language, `en.json` complete; the installer's texts too |
 | `installer/` | additions to electron-builder's Windows installer (`installer.nsh`, Windows only: closing a running app without a question, removing the router's tool folder on uninstall, the pinning guide's marker); its pictures `installerSidebar.bmp` and `installerHeader.bmp` (made by `tools/make_pictures.py`); `texts.nsh` is written at build time |
@@ -123,7 +124,7 @@ learned"). A worker in that repository reads both.
 | `docs/`, `tasks/` | plans, task files |
 | `.github/workflows/` | `test.yml` (every push), `release.yml` (by hand: installer from `main` as a draft release) |
 
-`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005, `0.3.0` from task 0006, `0.4.0` from task 0012) and the installer settings (`build`).
+`package.json` holds the version (the app's, `0.1.0` and up; `0.2.0` from task 0005, `0.3.0` from task 0006, `0.4.0` from task 0012, `0.5.0` from task 0014) and the installer settings (`build`).
 
 ## 4. Tasks
 
@@ -220,10 +221,23 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
   list), every job it sends checked by the format's checker. Browse's dialog and Electron's `startDrag` are stood
   in for from the test (`app.evaluate`), the browser by `FRESING_TOOLBOX_BROWSER`; the pinning guide (once after a first
   install, not at login, from the menu, Esc, "Don't show again", fits at 125 % and 150 %), a start with `--quit`.
+- `tests/profile.test.js` – the window's profile, plain Node: Fresing's profile passes the app's own check
+  (`app/window/profile.js`) and Python's jsonschema on `profile.schema.json` (`tests/profile-schema.py`); both refuse
+  every broken copy; files it names must be there; the brand files are the same bytes as their copies.
+- `tests/window.test.js` – the window through Playwright, with a stand-in profile (`tests/data/window/profile`) whose
+  web tools have real https addresses (`https://tool-a.test/…`, served from `tests/data/window/sites`): opens from the
+  tray menu, a tray click and a second start, one window; tabs open, switch (Ctrl+Tab, Ctrl+1…9, +), stay loaded,
+  close; a tool cannot leave its address (links to the browser, https only) or get a permission (only fullscreen and
+  clipboard write); the tools' storage outside the app's data folder survives that folder's removal; the close
+  setting from Settings, the tray menu and the guide; Settings (routes, profile read only, About); Tools (program
+  states, "Get it", Open folder); a broken profile; House Planner at its real address (skipped where github.io does
+  not answer, never on GitHub).
 - `tests/windows/install-test.ps1` – GitHub's Windows machine only: builds the installer, installs it without
   questions, checks the files, Start-menu entry and autostart entry, starts the app as at login (the real
   `%USERPROFILE%\Toolbox` is made and passes the format's checker), starts it twice, shows the pinning guide once,
-  closes it with `--quit`, runs `app.test.js` against the installed app (and the registry), installs again over the
+  closes it with `--quit`, runs `app.test.js` and `window.test.js` against the installed app (and the registry), saves
+  made-up houses in the window (`tests/windows/tools-storage.js`: a stand-in tool, and House Planner at its real
+  address) and finds them again after the uninstall and a new install, installs again over the
   running app, uninstalls while it runs (no question; the router's tool folder goes, another tool's folder and what
   links inside it point to stay), checks nothing is left behind, and once more with a linked `tools` folder, which
   stays.
@@ -233,7 +247,12 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
   `FRESING_TOOLBOX_STATUS` (a file the app writes its state to), `FRESING_TOOLBOX_LANG_DIR` (language files),
   `FRESING_TOOLBOX_BROWSER` (a website route writes its address to this file instead of opening the browser),
   `FRESING_TOOLBOX_FOLDER` (the Toolbox folder; `tests/helpers.js` always sets it, so a test never touches the real
-  one). The format's own `TOOLBOX_HOME` is obeyed too (FORMAT.md 2).
+  one). The format's own `TOOLBOX_HOME` is obeyed too (FORMAT.md 2). The window (task 0014): `FRESING_TOOLBOX_TOOLS_DATA`
+  (the web tools' storage; `tests/helpers.js` sets it from a checkout), `FRESING_TOOLBOX_PROFILE` (a profile folder),
+  `FRESING_TOOLBOX_TEST_SITES` (a folder whose sub-folder `<name>` answers for `https://<name>.test/`),
+  `FRESING_TOOLBOX_DOWNLOADS` (a tool's download is saved there without Save As), `FRESING_TOOLBOX_TRACE` (the steps of
+  starting and quitting, appended to a file; the install test prints it when its tests fail);
+  `FRESING_TOOLBOX_BROWSER` also gets the window's links to the browser and "Open folder" (as `folder:<path>`).
 - **The format's code is copied, never edited.** A new format version: `node tools/copy-format.js <checkout> <tag>`,
   then the tests. A problem in that code goes to the Format lane as a finding, not into `app/vendor/`.
 

@@ -59,6 +59,13 @@
     else if (event.key === 'ArrowRight') go(1);                     // not shown
     else if (event.key === 'ArrowLeft') go(-1);                     // not shown
   });
+  async function loadKeepRunning() {
+    $('keep-running').checked = (await window.guide.keepRunning()) === true;
+  }
+  $('keep-running').addEventListener('change', () => window.guide.setKeepRunning($('keep-running').checked));
+
   window.guide.onTextsChanged(loadTexts);
+  window.guide.onSettingsChanged(loadKeepRunning);
   loadTexts();
+  loadKeepRunning();
 })();

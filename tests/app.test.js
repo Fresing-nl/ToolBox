@@ -23,16 +23,19 @@ async function closeApp(app) {
   await app.close().catch(() => {});
 }
 
-test('starts with the tray icon, its menu and the drop window', async () => {
+test('starts with the tray icon, its menu and the window; the drop window is made, hidden', async () => {
   const data = dataDir('start');
   const app = await launch({ data });
   try {
     if (data) assert.ok(fs.existsSync(path.join(data, 'settings.json')), 'the first start writes the settings file');
     const items = await menuItems(app);
     assert.deepEqual(items.filter((i) => i.type !== 'separator').map((i) => i.id),
-      ['open', 'routes', 'autostart', 'language', 'about', 'pin-guide', 'quit']);
+      ['window', 'open', 'routes', 'keep-running', 'autostart', 'language', 'about', 'pin-guide', 'quit']);
     assert.deepEqual(items.filter((i) => i.type !== 'separator').map((i) => i.label),
-      [en['menu.open'], en['menu.routes'], en['menu.autostart'], en['menu.language'], en['menu.about'], en['menu.pin-guide'], en['menu.quit']]);
+      [en['menu.window'], en['menu.open'], en['menu.routes'], en['menu.keep-running'], en['menu.autostart'], en['menu.language'],
+        en['menu.about'], en['menu.pin-guide'], en['menu.quit']]);
+    assert.deepEqual(['keep-running', 'autostart'].map((id) => [items.find((i) => i.id === id).type, items.find((i) => i.id === id).checked]),
+      [['checkbox', true], ['checkbox', true]]);
     const autostartItem = items.find((i) => i.id === 'autostart');
     assert.equal(autostartItem.type, 'checkbox');
     const language = items.find((i) => i.id === 'language');
@@ -40,10 +43,14 @@ test('starts with the tray icon, its menu and the drop window', async () => {
     const tooltip = await app.evaluate(() => globalThis.toolbox.state.tray.getToolTip ? globalThis.toolbox.state.tray.getToolTip() : null);
     if (tooltip !== null) assert.equal(tooltip, en['tray.tooltip']);
 
+    // started by the user (the Start menu): the window shows (task 0014); the drop window is there for the menu
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.window && globalThis.toolbox.state.window.visible()), 'the window to show');
     const page = await dropWindow(app);
     await waitFor(async () => (await page.textContent('#hint')) === en['drop.hint'], 'the hint text');
     assert.equal(await page.title(), en['drop.title']);
-    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.dropWindow.isVisible()), 'the drop window to show');
+    assert.equal(await app.evaluate(() => globalThis.toolbox.state.dropWindow.isVisible()), false);
+    await clickMenu(app, 'open');
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.dropWindow.isVisible()), 'the drop window from the menu');
 
     const about = await app.evaluate(() => globalThis.toolbox.aboutTexts());
     const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
@@ -556,16 +563,24 @@ test('Windows: Add a route offers the programs Windows lists for the extension, 
   }
 });
 
-test('one instance only: a second start ends and brings up the first one\'s drop window', async () => {
+test('one instance only: a second start ends and brings up the first one\'s window', async () => {
   const data = dataDir('single');
   const app = await launch({ data, args: ['--autostart'] });
   try {
     assert.equal(await app.evaluate(() => globalThis.toolbox.state.dropWindow.isVisible()), false,
       'started by Windows at login: no window');
+    assert.equal(await app.evaluate(() => globalThis.toolbox.state.window), null, 'not even the window');
     const code = await runPlain({ data });
     assert.equal(code, 0);
     await waitFor(() => app.evaluate(() => globalThis.toolbox.state.secondInstances === 1), 'the first to hear of it');
-    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.dropWindow.isVisible()), 'the drop window');
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.window && globalThis.toolbox.state.window.visible()), 'the window');
+    // hidden by its close button, a second start brings the same window back: one window only
+    await app.evaluate(() => globalThis.toolbox.state.window.win.close());
+    await waitFor(() => app.evaluate(() => !globalThis.toolbox.state.window.visible()), 'the window to hide');
+    assert.equal(await runPlain({ data }), 0);
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.window.visible()), 'the window again');
+    assert.equal(await app.evaluate(({ BaseWindow }) => BaseWindow.getAllWindows().filter((w) => !w.webContents).length), 1,
+      'one window of the kind (the drop window and the guide are BrowserWindows)');
   } finally {
     await closeApp(app);
   }
@@ -765,6 +780,12 @@ test('0020: Open (and a click on the icon) brings the pinning guide forward with
     await waitFor(async () => !(await state()).visible, 'the guide out of sight');
     await clickMenu(app, 'open');
     await waitFor(async () => { const s = await state(); return s.visible && !s.minimized; }, 'the guide back in front');
+    // task 0014: a click on the icon opens the window; the guide comes forward with it too
+    await app.evaluate(() => globalThis.toolbox.state.guideWindow.hide());
+    await waitFor(async () => !(await state()).visible, 'the guide out of sight again');
+    await app.evaluate(() => globalThis.toolbox.state.tray.emit('click'));
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.window.visible()), 'the window');
+    await waitFor(async () => { const s = await state(); return s.visible && !s.minimized; }, 'the guide in front with the window');
     // closed guide: nothing opens by itself
     await app.evaluate(() => globalThis.toolbox.state.guideWindow.close());
     await waitFor(async () => !(await guideOpen(app)), 'the guide closed');
@@ -830,7 +851,7 @@ for (const scale of [1.25, 1.5]) {
         const w = globalThis.toolbox.state.guideWindow;
         const b = w.getBounds();
         const area = screen.getDisplayMatching(b).workArea;
-        return { scale: screen.getDisplayMatching(b).scaleFactor, b, area, full: w.getContentBounds().height >= 470 };
+        return { scale: screen.getDisplayMatching(b).scaleFactor, b, area, full: w.getContentBounds().height >= 506 };
       });
       assert.equal(fit.scale, scale);
       for (let n = 1; n <= 4; n += 1) {

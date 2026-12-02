@@ -1,7 +1,7 @@
 {
   "name": "fresing-toolbox",
   "productName": "Fresing ToolBox",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Fresing ToolBox – hands files from one tool to the next",
   "main": "app/main.js",
   "author": "Fresing",
@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 tests/*.test.js",
     "dist": "node tools/installer-texts.js && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {

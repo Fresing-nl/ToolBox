@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file:; font-src 'self'">
+<title data-i18n="window.title"></title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<header id="bar">
+  <div class="brand"><img id="mark" alt=""><b id="title"></b></div>
+  <nav id="tabs">
+    <button type="button" class="tab home" id="tab-tools"><svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5 9 3.5l6 5V15H3z"/></svg><span data-i18n="window.tools"></span></button>
+    <span id="tool-tabs"></span>
+    <button type="button" class="tab add" id="add" data-i18n-title="window.add"><svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3.5v11M3.5 9h11"/></svg></button>
+  </nav>
+  <div class="drag"></div>
+  <div id="jobs-place"></div>
+  <button type="button" class="iconbtn" id="settings-btn" data-i18n-title="window.settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button>
+  <div id="caption"></div>
+</header>
+
+<main id="page-tools" class="page">
+  <div class="tools-home">
+    <section class="main">
+      <div>
+        <div class="mono" id="tools-kicker"></div>
+        <h1 data-i18n="window.tools"></h1>
+      </div>
+      <p id="profile-broken" class="card warn" data-i18n="window.profile-broken" hidden></p>
+      <div id="grid" class="grid"></div>
+      <section id="own-routes">
+        <div class="mono head-line"><span data-i18n="window.own-routes"></span><button type="button" class="btn ghost sm" id="routes-settings" data-i18n="window.routes-settings"></button></div>
+        <div id="routes" class="routes"></div>
+        <p id="routes-none" class="small" data-i18n="window.own-routes-none" hidden></p>
+      </section>
+      <div class="card folder">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h6l2 2h10V19H3z"/></svg>
+        <div class="grow">
+          <div class="mono" id="folder-kicker"></div>
+          <code id="folder-path"></code> <span class="small" id="folder-count"></span>
+          <p id="folder-state" class="small state-line" hidden></p>
+        </div>
+        <button type="button" class="btn sm" id="open-folder" data-i18n="window.open-folder"></button>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="card drop">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+        <b data-i18n="window.drop-title"></b>
+        <span class="small" data-i18n="window.drop-text"></span>
+        <button type="button" class="btn primary sm" id="open-drop" data-i18n="window.open-drop"></button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<main id="page-settings" class="page" hidden>
+  <div class="set">
+    <nav class="nav">
+      <button type="button" data-page="general" data-i18n="settings.general"></button>
+      <button type="button" data-page="routes" data-i18n="routes.title"></button>
+      <button type="button" data-page="profile" data-i18n="settings.profile"></button>
+      <button type="button" data-page="about" data-i18n="settings.about"></button>
+    </nav>
+    <section class="body">
+      <div id="set-general" class="part">
+        <div><div class="mono" data-i18n="window.settings"></div><h1 data-i18n="settings.general"></h1></div>
+        <div class="card box rows">
+          <label class="row"><span data-i18n="settings.language"></span><select id="language"></select></label>
+          <label class="row check"><input type="checkbox" id="start-with-windows"><span data-i18n="menu.autostart"></span></label>
+          <label class="row check"><input type="checkbox" id="keep-running"><span><span data-i18n="window.keep-running"></span><span class="small block" data-i18n="window.keep-running-note"></span></span></label>
+        </div>
+      </div>
+      <div id="set-routes" class="part" hidden>
+        <div><div class="mono" data-i18n="window.settings"></div><h1 data-i18n="routes.title"></h1></div>
+        <div class="card box">
+          <h2 data-i18n="routes.defaults"></h2>
+          <ul id="defaults" class="list"></ul>
+          <p id="defaults-none" class="small" data-i18n="routes.defaults-none"></p>
+        </div>
+        <div class="card box">
+          <h2 data-i18n="routes.own"></h2>
+          <ul id="own" class="list"></ul>
+          <p id="own-none" class="small" data-i18n="routes.own-none"></p>
+        </div>
+      </div>
+      <div id="set-profile" class="part" hidden>
+        <div class="title-line">
+          <div><div class="mono" data-i18n="window.settings"></div><h1 data-i18n="settings.profile"></h1></div>
+          <span class="lock"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg><span data-i18n="settings.read-only"></span></span>
+        </div>
+        <div class="card note"><p id="profile-note"></p></div>
+        <div class="two">
+          <div class="card box">
+            <h2 data-i18n="settings.look"></h2>
+            <div class="kv">
+              <span data-i18n="settings.name"></span><span id="p-name-line"></span>
+              <span data-i18n="settings.window"></span><span id="p-title"></span>
+              <span data-i18n="settings.mark"></span><span><img id="p-mark" class="mark" alt=""></span>
+              <span data-i18n="settings.logo"></span><span><span class="logo" id="p-logo-box"><img id="p-logo" alt=""></span></span>
+              <span data-i18n="settings.fonts"></span><span id="p-fonts"></span>
+            </div>
+          </div>
+          <div class="card box">
+            <h2 data-i18n="settings.colours"></h2>
+            <div class="sw" id="p-colours"></div>
+          </div>
+        </div>
+        <div class="card box">
+          <h2><span data-i18n="settings.tool-set"></span> <span class="small" data-i18n="settings.tool-set-note"></span></h2>
+          <table><tbody id="p-tools"></tbody></table>
+          <p class="small" id="p-own" data-i18n="settings.own-on-top"></p>
+        </div>
+      </div>
+      <div id="set-about" class="part" hidden>
+        <div><div class="mono" data-i18n="window.settings"></div><h1 data-i18n="settings.about"></h1></div>
+        <div class="card box">
+          <p id="about-version"></p>
+          <p id="about-detail" class="pre"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../format.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

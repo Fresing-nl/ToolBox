@@ -37,8 +37,8 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 | No. | Title | Status | Who · model · effort | Branch |
 | --- | --- | --- | --- | --- |
 | 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **done** – approved and merged by the lead 29 Nov 2026; start at `docs/step-a/README.md`. Five questions to the owner; brand needs to the Fresing lead | worker · Opus · High | `task/0013-step-a-design-study` |
-| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | **running** (worker chat, 2 Dec 2026) | worker · Opus · High | `task/0014-window-and-profile` |
-| 0015 | [A2: the Toolbox folder for web tools](tasks/0015-window-toolbox-folder.md) | waiting – for 0014 | worker · Opus · High | `task/0015-window-toolbox-folder` |
+| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | **done** (2 Dec 2026) – the window, tabs, Tools, Settings, the close setting, the profile checked; House Planner in a tab and its storage surviving an uninstall (GitHub's Windows machine); reviewed by a helper (11 findings fixed); `main` with 0020 merged in; version 0.5.0, draft release started. **Owner: test 0.5.0 on his PC** (steps in the report). Open: brand master not compared (`app/window/brand/SOURCE.md`) | worker · Opus · High | `task/0014-window-and-profile` |
+| 0015 | [A2: the Toolbox folder for web tools](tasks/0015-window-toolbox-folder.md) | **open – can start** (0014 done) | worker · Opus · High | `task/0015-window-toolbox-folder` |
 | 0016 | [A3: drops and handing over](tasks/0016-window-drops.md) | waiting – for 0015 | worker · Opus · Medium | `task/0016-window-drops` |
 | 0017 | [A4: jobs, programs and documents](tasks/0017-window-jobs-and-programs.md) | waiting – for 0016 and 0007 | worker · Opus · Medium | `task/0017-window-jobs-and-programs` |
 | 0018 | [A5: review and the owner's test](tasks/0018-window-review-and-owner-test.md) | waiting – for 0017 | worker · Opus · High, then owner | `task/0018-window-review` |
@@ -48,8 +48,8 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 ## Waiting for the owner
 
-- Start the worker chat for 0014 (the window) if it is not running.
-- Make the draft release **Fresing ToolBox 0.4.1** (see the report of 0020) and test it: two short checks, in its report.
+- Test **Fresing ToolBox 0.5.0** (draft release) on his PC: install, the window, House Planner in a tab, moving the houses from Edge, the close setting – steps in the report of 0014. 0.5.0 includes 0.4.1's fixes.
+- The draft release **Fresing ToolBox 0.4.1** (0020) can be skipped for 0.5.0, which has the same fixes; 0020's two checks can be done on 0.5.0.
 
 - Optional: run the trial once in Chrome too – at its new address `https://fresing-nl.github.io/toolbox-format/trial/`.
 
@@ -57,6 +57,7 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 | When | What | Where |
 | --- | --- | --- |
+| 2 Dec 2026 | Task 0014: the Fresing ToolBox window (step A1) – Fresing's tools from the profile, House Planner in a tab at its real address with its storage outside the app's data (survives an uninstall), Settings, "Keep running when the window is closed"; draft release 0.5.0 | `Fresing-nl/ToolBox` |
 | 2 Dec 2026 | **The owner tested 0.4.0 on his PC** (Windows 11): install, pictures, pinning guide, icon next to the clock, popup, a program route (Chrome), a STEP file sent to Fresing Render (arrived in its "Import now" panel) – all worked. Two findings → 0020; one wish → 0007 | his PC |
 | 1 Dec 2026 | Task 0019: the format repository's pages and texts point to the `Fresing-nl` addresses (pull request #3 merged by the owner) | `Fresing-nl/toolbox-format` |
 | 1 Dec 2026 | Task 0012: installer and first start (uninstaller closes the app and removes its tool folder, Fresing pictures, the pinning guide) merged with 0005 and 0006; draft release 0.4.0 | `Fresing-nl/ToolBox` |
