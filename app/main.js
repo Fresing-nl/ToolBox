@@ -325,11 +325,19 @@ function showGuide() {
 }
 
 function quit() {
+  if (state.quitting && state.quitAsked) return;
   state.quitting = true;
+  state.quitAsked = true;
   if (state.tray && !state.tray.isDestroyed()) state.tray.destroy();
+  // task 0014: the window and its pages go first (a BaseWindow's views are not closed by app.quit on Windows)
+  if (state.window) state.window.destroy();
   // alive.json goes first (the router runs as one copy, FORMAT.md 6.4); a slow disk does not hold up quitting.
   const closing = state.folder ? state.folder.close() : Promise.resolve();
-  Promise.race([closing, new Promise((r) => setTimeout(r, 1500))]).finally(() => app.quit());
+  Promise.race([closing, new Promise((r) => setTimeout(r, 1500))]).finally(() => {
+    app.quit();
+    // whatever still holds the app open after that (a page that will not close) does not keep it running
+    setTimeout(() => app.exit(0), 5000);
+  });
 }
 
 /** the Toolbox folder's state as the drop window shows it */

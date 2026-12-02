@@ -200,9 +200,9 @@ Check ($code -eq 0 -and (MainProcesses).Count -eq 0) '--quit with nothing runnin
 # and the window's tests (task 0014): tabs, a stand-in tool's safety, the close setting, House Planner's address.
 $env:TOOLBOX_EXE = $exe
 Push-Location $root
-node --test --test-concurrency=1 tests/app.test.js
+node --test --test-concurrency=1 --test-timeout=300000 tests/app.test.js
 $code = $LASTEXITCODE
-node --test --test-concurrency=1 tests/window.test.js
+node --test --test-concurrency=1 --test-timeout=300000 tests/window.test.js
 $windowCode = $LASTEXITCODE
 Pop-Location
 Remove-Item env:TOOLBOX_EXE

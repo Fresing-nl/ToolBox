@@ -93,7 +93,11 @@ function create(ctx) {
     });
     win.on('show', ctx.changed);
     win.on('hide', ctx.changed);
+    // A BaseWindow does not close its views' pages by itself: they go with it
     win.on('closed', () => {
+      for (const x of [w.shell, ...w.tabs.map((tab) => tab.view)]) {
+        if (x && !x.webContents.isDestroyed()) x.webContents.close();
+      }
       w.win = null;
       w.shell = null;
       w.tabs = [];
@@ -164,6 +168,12 @@ function create(ctx) {
   }
 
   const visible = () => !!w.win && w.win.isVisible();
+
+  /** at Quit: what the tools saved to disk, then the window and its pages closed (no page is asked) */
+  function destroy() {
+    flush();
+    if (w.win && !w.win.isDestroyed()) w.win.destroy();
+  }
 
   // ---------------------------------------------------------------- tabs and pages
   function select(id) {
@@ -337,6 +347,7 @@ function create(ctx) {
   return {
     show,
     visible,
+    destroy,
     refresh,
     openTool,
     closeTab,

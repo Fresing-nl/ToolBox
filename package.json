@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 tests/*.test.js",
     "dist": "node tools/installer-texts.js && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
