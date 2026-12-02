@@ -249,7 +249,8 @@ python3 tools/make_pictures.py --check    # installer and guide pictures up to d
   `FRESING_TOOLBOX_FOLDER` (the Toolbox folder; `tests/helpers.js` always sets it, so a test never touches the real
   one). The format's own `TOOLBOX_HOME` is obeyed too (FORMAT.md 2). The window (task 0014): `FRESING_TOOLBOX_TOOLS_DATA`
   (the web tools' storage; `tests/helpers.js` sets it from a checkout), `FRESING_TOOLBOX_PROFILE` (a profile folder),
-  `FRESING_TOOLBOX_TEST_SITES` (a folder whose sub-folder `<name>` answers for `https://<name>.test/`);
+  `FRESING_TOOLBOX_TEST_SITES` (a folder whose sub-folder `<name>` answers for `https://<name>.test/`),
+  `FRESING_TOOLBOX_DOWNLOADS` (a tool's download is saved there without Save As);
   `FRESING_TOOLBOX_BROWSER` also gets the window's links to the browser and "Open folder" (as `folder:<path>`).
 - **The format's code is copied, never edited.** A new format version: `node tools/copy-format.js <checkout> <tag>`,
   then the tests. A problem in that code goes to the Format lane as a finding, not into `app/vendor/`.

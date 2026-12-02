@@ -41,3 +41,12 @@ async function askPermissions() {
   out.fullscreen = await settle(document.documentElement.requestFullscreen().then(() => document.exitFullscreen()).then(() => 'granted', (e) => 'denied ' + e.name));
   return out;
 }
+// a file saved as House Planner saves its exports: a link to a blob with a download name
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  return 'started';
+}

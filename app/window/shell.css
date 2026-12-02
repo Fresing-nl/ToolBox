@@ -44,6 +44,8 @@ code { font-family: var(--mono-font); font-weight: 500; font-size: 12.5px; }
   background: transparent; color: var(--line); white-space: nowrap; min-width: 46px; max-width: 220px; font-size: 13px;
   position: relative; cursor: default; flex: 0 1 auto; }
 .tab:hover { background: rgba(255, 255, 255, .06); }
+.tab:focus-visible { outline-offset: -2px; }
+.tab:focus:not(:focus-visible) { outline: none; }
 .tab .ic { width: 18px; height: 18px; flex: none; border-radius: 4px; }
 .tab .ic.ph { background: var(--bar-ctl); border: 1px dashed var(--muted); }
 .tab .name { overflow: hidden; text-overflow: ellipsis; }
@@ -89,13 +91,13 @@ code { font-family: var(--mono-font); font-weight: 500; font-size: 12.5px; }
 .tools-home { display: grid; grid-template-columns: 1fr 300px; gap: 22px; padding: 22px 26px 26px; min-height: 100%; }
 .main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .warn { padding: 12px 16px; margin: 0; border-left: 3px solid var(--signal-red); }
-.grid, .routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+.grid, .routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .tile { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 148px; }
 .tile .top { display: flex; gap: 12px; align-items: flex-start; }
 .tile h3 { margin: 1px 0 2px; font-size: 15px; font-weight: 600; }
 .tile p { margin: 0; font-size: 12.5px; color: var(--muted); }
-.tile .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tile .acts { display: flex; align-items: center; gap: 8px; }
+.tile .foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tile .acts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .tile.later { background: var(--ground); border-style: dashed; }
 .tile.later h3 { color: var(--muted); }
 .tile.chosen { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
@@ -160,8 +162,7 @@ td.ic { width: 34px; }
 #about-version { font-weight: 600; margin-top: 0; }
 
 @media (max-width: 1100px) {
-  .tools-home { grid-template-columns: 1fr 250px; gap: 16px; padding: 18px; }
-  .grid, .routes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .tools-home { grid-template-columns: 1fr 220px; gap: 16px; padding: 18px; }
   .brand b { display: none; }
   .tab { max-width: 180px; }
   #jobs-place { width: 60px; }

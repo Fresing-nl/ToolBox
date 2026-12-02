@@ -15,7 +15,9 @@ const { webPrefix } = require('./profile');
 // FRESING_TOOLBOX_TOOLS_DATA: for the tests only (the tools' storage in a folder of the test's own).
 // FRESING_TOOLBOX_TEST_SITES: for the tests only – a folder whose sub-folder <name> answers for https://<name>.test/,
 //   so a stand-in web tool has a real https address without a server.
+// FRESING_TOOLBOX_DOWNLOADS: for the tests only – a tool's download is saved in this folder without Windows' Save As.
 const TEST_SITES = process.env.FRESING_TOOLBOX_TEST_SITES || '';
+const DOWNLOADS = process.env.FRESING_TOOLBOX_DOWNLOADS || '';
 const ALLOWED = new Set(['fullscreen', 'clipboard-sanitized-write']);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
@@ -51,6 +53,13 @@ function toolsSession({ profilePrefixes, log }) {
     return ALLOWED.has(permission) && fromProfile(url.endsWith('/') ? url : url + '/');
   });
   ses.setDevicePermissionHandler(() => false);
+  // A tool's download (House Planner's "Back up everything", an export): Windows' Save As, starting in Downloads.
+  ses.on('will-download', (event, item) => {
+    const name = path.basename(item.getFilename() || 'download');
+    log({ download: name });
+    if (DOWNLOADS) item.setSavePath(path.join(DOWNLOADS, name));
+    else item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), name) });
+  });
   ses.setDisplayMediaRequestHandler((request, callback) => callback({}));
   if (TEST_SITES) {
     ses.protocol.handle('https', (request) => {

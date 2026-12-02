@@ -158,7 +158,8 @@ test('tabs: a tool opens in a tab at its address, stays loaded while another is 
 
 test('a tool cannot leave its address or get a permission: links go to the browser (https only), every permission refused but two', async () => {
   const browser = path.join(tempDir('w-browser'), 'browser.txt');
-  const app = await launch(standIn({ data: dataDir('w-safety'), browser }));
+  const downloads = tempDir('w-downloads');
+  const app = await launch(standIn({ data: dataDir('w-safety'), browser, env: { FRESING_TOOLBOX_DOWNLOADS: downloads } }));
   try {
     await waitFor(() => shown(app), 'the window');
     await app.evaluate(() => globalThis.toolbox.state.window.openTool('test.tool-a'));
@@ -187,6 +188,11 @@ test('a tool cannot leave its address or get a permission: links go to the brows
     assert.deepEqual(fs.readFileSync(browser, 'utf8').trim().split('\n'),
       ['https://elsewhere.test/page.html', 'https://tool-a.test/other/', 'https://popup.test/x'], 'only https goes to the browser');
     assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1, 'no new window (only the drop window)');
+    // a download (as House Planner's "Back up everything") is saved: here in the test's folder, at the user's through Save As
+    await waitFor(() => fs.existsSync(downloads), 'the downloads folder');
+    assert.equal(await inTab(app, 'test.tool-a', 'download("made-up-backup.json", "{\\"houses\\": 1}")'), 'started');
+    await waitFor(() => fs.existsSync(path.join(downloads, 'made-up-backup.json')) && fs.readFileSync(path.join(downloads, 'made-up-backup.json'), 'utf8') === '{"houses": 1}', 'the download');
+    assert.equal(await inTab(app, 'test.tool-a', 'location.href'), 'https://tool-a.test/app/', 'a download is no navigation');
     // its own pages are fine
     await inTab(app, 'test.tool-a', 'document.getElementById("own").click()');
     await waitFor(async () => (await inTab(app, 'test.tool-a', 'location.href')) === 'https://tool-a.test/app/second.html', 'its second page');
