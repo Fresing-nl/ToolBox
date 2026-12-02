@@ -1,6 +1,6 @@
 # 0014 – Step A, A1: the window and the profile
 
-**Who:** worker · **Status:** waiting – for 0006 and 0012 merged into `main` · **Lane:** Window
+**Who:** worker · **Status:** open – can start (0012 merged 1 Dec 2026; 0020 may run beside it – merge `main` into this branch before your own merge and keep both sides) · **Lane:** Window
 **Repository it changes:** `Fresing-nl/ToolBox` (read-only: `smholte/Fresing` `brand/`, `smholte/house-planner`)
 · **Branch:** `task/0014-window-and-profile`, from `main` after 0012 is merged
 **Started by:** (chat / date) · **Model:** Opus · High · **Merge:** worker merges

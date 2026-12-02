@@ -26,7 +26,8 @@ branch from `task/0005-router-folder`, touching different files. Otherwise one r
 | 0005 | [The folder: adapter for the format's code, the router's own manifest, the list of tools](tasks/0005-router-folder.md) | **done** (30 Nov 2026; report read and approved by the lead) – copied from tag `v0.2` (`7aa705c`), the marker rule and "try again" added, reviewed by a helper (8 points, fixed or listed); green on GitHub (Linux, Windows); merged into `main`; draft release 0.2.0 started. **Owner: test 0.2.0 on his PC** (steps in the task file's report) | worker · Opus · High | `task/0005-router-folder` |
 | 0006 | [The popup and routes: Open with, Always use, Add a route (tool, program, website)](tasks/0006-popup-and-routes.md) | **done** (30 Nov 2026) – `main` merged in, "try again" for a held manifest added, green on GitHub (Linux, Windows against the installed app), merged into `main`; draft release 0.3.0. **Owner: test 0.3.0 on his PC** (steps in the task file's report) | worker · Opus · High; continuation Opus · Medium | `task/0006-popup-and-routes` |
 | 0012 | [Installer and first start: uninstaller closes the app and removes its tool folder, Fresing pictures, a pinning guide with pictures](tasks/0012-installer-and-first-start.md) | **done** (1 Dec 2026) – `main` merged in (0005, 0006, the move), the old addresses changed in the app's files, version 0.4.0, green on GitHub (Linux, Windows against the installed app), merged into `main`; draft release 0.4.0 started. **Owner: test 0.4.0 on his PC** (steps in the reports of 0005, 0006 and 0012) | worker · Opus · Medium; continuation Opus · Medium | `task/0012-installer-and-first-start` |
-| 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then | worker | – |
+| 0020 | [The owner's 0.4.0 findings: the guide comes forward with the drop window; a taller program list](tasks/0020-owner-0.4.0-fixes.md) | **open – can start** (may run beside 0014; whoever merges second merges `main` first) | worker · Sonnet · Medium | `task/0020-owner-0.4.0-fixes` |
+| 0007–0009 | Jobs · Windows integration and updates (with the owner's 0004 findings) · review and the owner's test list (listed in the plan) | waiting – each after the one before; its task file is written then. **For 0007 (owner's 0.4.0 test, 2 Dec 2026):** the job reached Fresing Render (its "Import now / Not now" panel), but nothing told him where to look – the drop window and a Windows notification should say when the tool has taken the file | worker | – |
 
 ## Lane: Window (`Fresing-nl/ToolBox`)
 
@@ -47,17 +48,16 @@ The owner's five answers (30 Nov 2026) are at the end of `docs/step-a/plan.md` a
 
 ## Waiting for the owner
 
-- Start the worker chat for 0014 (the window). Merge pull request #3 of `toolbox-format` (task 0019).
-- Test Fresing ToolBox **0.4.0** on his PC (draft release "Fresing ToolBox 0.4.0"; read it and publish it; the steps in the reports of 0005, 0006 and 0012) – instead of 0.3.0 first.
+- Start the worker chats for 0020 (two fixes from his 0.4.0 test) and 0014 (the window); they can run side by side.
+- Test 0.4.1 when 0020 has made it (two short checks, in its report).
 
-- After 0.2 is merged: the trial folder on the owner's PC still says 0.1 (task 0011, open point 2).
-
-- Optional: run the trial once in Chrome too – at its new address `https://fresing-nl.github.io/toolbox-format/trial/` (after 0019).
+- Optional: run the trial once in Chrome too – at its new address `https://fresing-nl.github.io/toolbox-format/trial/`.
 
 ## Done
 
 | When | What | Where |
 | --- | --- | --- |
+| 2 Dec 2026 | **The owner tested 0.4.0 on his PC** (Windows 11): install, pictures, pinning guide, icon next to the clock, popup, a program route (Chrome), a STEP file sent to Fresing Render (arrived in its "Import now" panel) – all worked. Two findings → 0020; one wish → 0007 | his PC |
 | 1 Dec 2026 | Task 0019: the format repository's pages and texts point to the `Fresing-nl` addresses (pull request #3 merged by the owner) | `Fresing-nl/toolbox-format` |
 | 1 Dec 2026 | Task 0012: installer and first start (uninstaller closes the app and removes its tool folder, Fresing pictures, the pinning guide) merged with 0005 and 0006; draft release 0.4.0 | `Fresing-nl/ToolBox` |
 | 1 Dec 2026 | Moved from `smholte` to the organization `Fresing-nl` by the owner; the lead changed the addresses in the rules, the task list, the open task files and the window profile (Fresing Render's page now `https://fresing-nl.github.io/CAD-render-animation/`) | `Fresing-nl/ToolBox`, `Fresing-nl/toolbox-format` |
