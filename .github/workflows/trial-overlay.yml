@@ -13,3 +13,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node docs/step-a/trials/5-overlay/run.js
+      - run: pip install jsonschema==4.26.0
+      - run: node docs/step-a/trials/5-overlay/quit.js

@@ -32,6 +32,16 @@ const BROWSER_FILE = process.env.FRESING_TOOLBOX_BROWSER || '';
 // A start with --quit (the installer and uninstaller do that, task 0012) asks the running copy to quit as Quit in its
 // menu does, and ends at once; with no copy running it does nothing.
 const QUIT_ASKED = process.argv.includes('--quit');
+// For the tests only: what quitting does, step by step, appended to this file (task 0014).
+const TRACE_FILE = process.env.FRESING_TOOLBOX_TRACE || '';
+function trace(step) {
+  if (!TRACE_FILE) return;
+  try {
+    fs.appendFileSync(TRACE_FILE, new Date().toISOString() + ' ' + step + '\n');
+  } catch {
+    // for the tests only
+  }
+}
 
 const state = {
   tray: null,
@@ -328,15 +338,26 @@ function quit() {
   if (state.quitting && state.quitAsked) return;
   state.quitting = true;
   state.quitAsked = true;
+  trace('quit');
   if (state.tray && !state.tray.isDestroyed()) state.tray.destroy();
-  // task 0014: the window and its pages go first (a BaseWindow's views are not closed by app.quit on Windows)
-  if (state.window) state.window.destroy();
+  trace('tray gone');
+  // task 0014: the window and its pages go first
+  try {
+    if (state.window) state.window.destroy();
+  } catch (err) {
+    trace('window: ' + (err && err.message));
+  }
+  trace('window gone');
   // alive.json goes first (the router runs as one copy, FORMAT.md 6.4); a slow disk does not hold up quitting.
   const closing = state.folder ? state.folder.close() : Promise.resolve();
   Promise.race([closing, new Promise((r) => setTimeout(r, 1500))]).finally(() => {
+    trace('app.quit');
     app.quit();
     // whatever still holds the app open after that (a page that will not close) does not keep it running
-    setTimeout(() => app.exit(0), 5000);
+    setTimeout(() => {
+      trace('app.exit');
+      app.exit(0);
+    }, 5000);
   });
 }
 
@@ -747,8 +768,11 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
   // The app lives in the tray: closing every window does not end it.
   app.on('window-all-closed', () => {});
   app.on('before-quit', () => {
+    trace('before-quit');
     state.quitting = true;
   });
+  app.on('will-quit', () => trace('will-quit'));
+  app.on('quit', () => trace('quit event'));
   app.whenReady().then(start);
 }
 
