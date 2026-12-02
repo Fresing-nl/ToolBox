@@ -37,7 +37,7 @@ Step A is for **Fresing internally first, built so it can grow later** into a wi
 | No. | Title | Status | Who · model · effort | Branch |
 | --- | --- | --- | --- | --- |
 | 0013 | [Step A, the window: design study – trials, screens, profile file, plan](tasks/0013-step-a-design-study.md) | **done** – approved and merged by the lead 29 Nov 2026; start at `docs/step-a/README.md`. Five questions to the owner; brand needs to the Fresing lead | worker · Opus · High | `task/0013-step-a-design-study` |
-| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | **open – can start** (0006 and 0012 merged) | worker · Opus · High | `task/0014-window-and-profile` |
+| 0014 | [A1: the window and the profile](tasks/0014-window-and-profile.md) | **running** (worker chat, 2 Dec 2026) | worker · Opus · High | `task/0014-window-and-profile` |
 | 0015 | [A2: the Toolbox folder for web tools](tasks/0015-window-toolbox-folder.md) | waiting – for 0014 | worker · Opus · High | `task/0015-window-toolbox-folder` |
 | 0016 | [A3: drops and handing over](tasks/0016-window-drops.md) | waiting – for 0015 | worker · Opus · Medium | `task/0016-window-drops` |
 | 0017 | [A4: jobs, programs and documents](tasks/0017-window-jobs-and-programs.md) | waiting – for 0016 and 0007 | worker · Opus · Medium | `task/0017-window-jobs-and-programs` |
