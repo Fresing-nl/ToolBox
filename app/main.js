@@ -25,7 +25,7 @@ const ICONS = path.join(__dirname, 'icons');
 if (process.env.FRESING_TOOLBOX_DATA) app.setPath('userData', process.env.FRESING_TOOLBOX_DATA);
 const STATUS_FILE = process.env.FRESING_TOOLBOX_STATUS || '';
 // The drop window's size, with room for the popup (task 0006).
-const DROP_SIZE = { width: 440, height: 460 };
+const DROP_SIZE = { width: 440, height: 620 };   // 0020: "Add a route" shows at least 5 programs; clamped to the screen
 // For the tests only: a website route writes its address to this file instead of opening the browser (and so do the
 // window's links to the browser, and "Open folder", as "folder:<path>").
 const BROWSER_FILE = process.env.FRESING_TOOLBOX_BROWSER || '';
@@ -197,15 +197,23 @@ function showDropWindow() {
   folderChanged();
   const win = state.dropWindow && !state.dropWindow.isDestroyed() ? state.dropWindow : createDropWindow();
   fitOnScreen(win);
-  if (win.webContents.isLoading()) {
-    win.once('ready-to-show', () => {
-      win.show();
-      win.focus();
-    });
-  } else {
+  const front = () => {
     win.show();
     win.focus();
-  }
+    raiseGuide();   // task 0020: the pinning guide, when open, comes forward with it – on top where they overlap
+  };
+  if (win.webContents.isLoading()) win.once('ready-to-show', front);
+  else front();
+}
+
+/** the pinning guide, if it is open (behind other windows or minimised), to the front; neither moved nor resized */
+function raiseGuide() {
+  const g = state.guideWindow;
+  if (!g || g.isDestroyed()) return;
+  if (g.isMinimized()) g.restore();
+  g.show();
+  g.moveTop();
+  g.focus();
 }
 
 function setStartWithWindows(on) {
@@ -374,7 +382,8 @@ function fitOnScreen(win) {
     const { screen } = require('electron');
     const b = win.getBounds();
     const a = screen.getDisplayMatching(b).workArea;
-    const height = Math.min(DROP_SIZE.height, a.height);
+    // 2 points of margin: at 125 % Windows rounds a window as high as the screen's free area up by one
+    const height = Math.min(DROP_SIZE.height, a.height - 2);
     const width = Math.min(DROP_SIZE.width, a.width);
     // placed by the size Windows reports: at 125 % it rounds 460 points up to 461
     const x = Math.max(a.x, Math.min(b.x, a.x + a.width - Math.min(Math.max(width, b.width), a.width)));
@@ -461,7 +470,8 @@ function windowContext() {
 
 function showWindow() {
   if (!state.window) state.window = toolWindow.create(windowContext());
-  state.window.show();
+  // task 0020 kept: the pinning guide, when open, comes forward with it
+  state.window.show(raiseGuide);
   writeStatus();
   return state.window;
 }

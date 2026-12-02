@@ -766,6 +766,79 @@ test('the pinning guide opens from the tray menu; Esc closes it; "Don\'t show ag
   }
 });
 
+test('0020: Open (and a click on the icon) brings the pinning guide forward with the drop window', async () => {
+  const app = await launch({ data: INSTALLED ? undefined : tempDir('guide-front'), args: ['--autostart'] });
+  try {
+    await clickMenu(app, 'pin-guide');
+    await waitFor(() => guideOpen(app), 'the guide');
+    const state = () => app.evaluate(() => {
+      const g = globalThis.toolbox.state.guideWindow;
+      return { minimized: g.isMinimized(), visible: g.isVisible() };
+    });
+    // hidden stands in for "minimised or behind another window" (the test screen has no window manager to minimise)
+    await app.evaluate(() => globalThis.toolbox.state.guideWindow.hide());
+    await waitFor(async () => !(await state()).visible, 'the guide out of sight');
+    await clickMenu(app, 'open');
+    await waitFor(async () => { const s = await state(); return s.visible && !s.minimized; }, 'the guide back in front');
+    // task 0014: a click on the icon opens the window; the guide comes forward with it too
+    await app.evaluate(() => globalThis.toolbox.state.guideWindow.hide());
+    await waitFor(async () => !(await state()).visible, 'the guide out of sight again');
+    await app.evaluate(() => globalThis.toolbox.state.tray.emit('click'));
+    await waitFor(() => app.evaluate(() => globalThis.toolbox.state.window.visible()), 'the window');
+    await waitFor(async () => { const s = await state(); return s.visible && !s.minimized; }, 'the guide in front with the window');
+    // closed guide: nothing opens by itself
+    await app.evaluate(() => globalThis.toolbox.state.guideWindow.close());
+    await waitFor(async () => !(await guideOpen(app)), 'the guide closed');
+    await clickMenu(app, 'open');
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal(await guideOpen(app), false, 'a closed guide stays closed');
+  } finally {
+    await closeApp(app);
+  }
+});
+
+test('0020: "Add a route" shows at least five programs at once, and its buttons stay inside the window', async () => {
+  const app = await launch({ data: dataDir('five-programs'), folder: sampleFolder(true) });
+  try {
+    await resetRoutes(app);
+    const page = await ready(app);
+    const file = copySample('sample-part.step', path.join(tempDir('five-programs-file'), 'part.step'));
+    await pickFile(app, page, file);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await waitFor(() => page.isVisible('#add'), 'Add a route');
+    // made-up rows with the page's own look (the real list comes from Windows only)
+    await page.evaluate(() => {
+      const ul = document.getElementById('programs');
+      ul.textContent = '';
+      for (let i = 0; i < 9; i += 1) {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.append('Made-up Program ' + i);
+        const d = document.createElement('span');
+        d.className = 'detail';
+        d.textContent = 'C:\\Programs\\Made up ' + i + '\\program.exe';
+        li.appendChild(d);
+        ul.appendChild(li);
+      }
+      ul.hidden = false;
+    });
+    const m = await page.evaluate(() => {
+      const ul = document.getElementById('programs');
+      const rows = [...ul.children];
+      const box = ul.getBoundingClientRect();
+      const fits = rows.filter((li) => { const r = li.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; }).length;
+      const btn = document.getElementById('site-add').getBoundingClientRect();
+      return { fits, btnBottom: btn.bottom, inner: window.innerHeight };
+    });
+    assert.ok(m.fits >= 5, 'rows fully shown: ' + m.fits);
+    assert.ok(m.btnBottom <= m.inner, 'Add website is inside the window');
+  } finally {
+    await resetRoutes(app).catch(() => {});
+    await closeApp(app);
+  }
+});
+
 for (const scale of [1.25, 1.5]) {
   test(`the pinning guide fits at ${scale * 100} % scaling: on the screen, nothing cut off`, async () => {
     const app = await launch({ data: INSTALLED ? undefined : tempDir('guide-scale'), args: ['--autostart', '--force-device-scale-factor=' + scale] });

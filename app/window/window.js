@@ -103,18 +103,17 @@ function create(ctx) {
     for (const tab of w.tabs) tab.view.setBounds({ x: 0, y: BAR, width, height: Math.max(0, height - BAR) });
   }
 
-  function show() {
+  /** to the front; `then` runs once it shows (the pinning guide comes forward with it) */
+  function show(then = () => {}) {
     const win = w.win || make();
     if (win.isMinimized()) win.restore();
-    if (w.shell.webContents.isLoading()) {
-      w.shell.webContents.once('did-finish-load', () => {
-        win.show();
-        win.focus();
-      });
-    } else {
+    const front = () => {
       win.show();
       win.focus();
-    }
+      then();
+    };
+    if (w.shell.webContents.isLoading()) w.shell.webContents.once('did-finish-load', front);
+    else front();
     return win;
   }
 
