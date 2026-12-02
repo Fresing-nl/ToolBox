@@ -652,6 +652,7 @@ async function connectFolder() {
 }
 
 function start() {
+  trace('start ' + process.pid + ' ' + process.argv.slice(1).join(' '));
   app.setAppUserModelId(autostart.APP_ID);
   state.settings = settingsStore.load(app.getPath('userData'));
   // The settings file marks that the app has run: from now on it alone owns "Start with Windows" (the installer
@@ -762,6 +763,7 @@ if (!app.requestSingleInstanceLock({ quit: QUIT_ASKED })) {
       return;
     }
     state.secondInstances += 1;
+    trace('second start');
     if (state.t) showWindow();
     writeStatus();
   });

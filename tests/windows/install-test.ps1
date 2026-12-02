@@ -199,6 +199,7 @@ Check ($code -eq 0 -and (MainProcesses).Count -eq 0) '--quit with nothing runnin
 # 3. The app tests, against the installed app: menu, drop window, one instance, the switch in the registry, Quit;
 # and the window's tests (task 0014): tabs, a stand-in tool's safety, the close setting, House Planner's address.
 $env:TOOLBOX_EXE = $exe
+$env:FRESING_TOOLBOX_TRACE = Join-Path $env:RUNNER_TEMP 'toolbox-trace.txt'
 Push-Location $root
 node --test --test-concurrency=1 --test-timeout=300000 tests/app.test.js
 $code = $LASTEXITCODE
@@ -206,6 +207,8 @@ node --test --test-concurrency=1 --test-timeout=300000 tests/window.test.js
 $windowCode = $LASTEXITCODE
 Pop-Location
 Remove-Item env:TOOLBOX_EXE
+if ($code -ne 0 -or $windowCode -ne 0) { Write-Host "The app's trace:"; Get-Content $env:FRESING_TOOLBOX_TRACE -ErrorAction SilentlyContinue }
+Remove-Item env:FRESING_TOOLBOX_TRACE
 Check ($code -eq 0) 'the app tests pass against the installed app'
 Check ($windowCode -eq 0) "the window's tests pass against the installed app"
 
